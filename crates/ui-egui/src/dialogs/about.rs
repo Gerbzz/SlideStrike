@@ -11,15 +11,15 @@ fn about_info(show_community: bool) -> AboutInfo {
         crate::flavor::app_name(),
         format!(
             "{}\n{}",
-            tl!("Presentations and slide shows, rebuilt from scratch in pure Rust."),
-            tl!("An open-source, clean-room project. Not affiliated with Microsoft.")
+            tl!("Build the story one slide at a time."),
+            tl!("Based on the DeckCraft pure-Rust presentation engine. Not affiliated with Microsoft.")
         ),
         build_version(),
     )
-    .mark(AboutImage::svg(crate::flavor::app_name(), include_bytes!("../../../../assets/app-icon/deckcraft-mark.svg")));
-    let info = if show_community { info.community(AboutLink::new(tl!("Join our community on Discord"), links::DISCORD)) } else { info };
-    info.links([AboutLink::new("getartcraft.com/apps/deckcraft", links::APP_PAGE), AboutLink::new(tl!("Source on GitHub"), links::GITHUB)])
-        .built_with(tl!("MIT OR Apache-2.0 · © 2026 ArtCraft Team and the DeckCraft contributors"))
+    .mark(AboutImage::svg(crate::flavor::app_name(), include_bytes!("../../../../assets/app-icon/slidestrike-geometric.svg")));
+    let info = if show_community { info.community(AboutLink::new(tl!("ProWebDevSolutions"), links::WEBSITE)) } else { info };
+    info.links([AboutLink::new("github.com/Gerbzz/SlideStrike", links::APP_PAGE), AboutLink::new(tl!("Upstream DeckCraft"), links::UPSTREAM)])
+        .built_with(tl!("SlideStrike · Built on DeckCraft (MIT OR Apache-2.0) © ArtCraft Team and contributors"))
 }
 
 /// "Version X.Y.Z", with the build of [`build_version`].
@@ -79,13 +79,13 @@ mod tests {
     #[test]
     fn embedded_about_hides_only_the_community_link() {
         let normal = about(false);
-        assert!(normal.query_by_label("Join our community on Discord").is_some());
-        assert!(normal.query_by_label("getartcraft.com/apps/deckcraft").is_some());
-        assert!(normal.query_by_label("Source on GitHub").is_some());
+        assert!(normal.query_by_label("ProWebDevSolutions").is_some());
+        assert!(normal.query_by_label("github.com/Gerbzz/SlideStrike").is_some());
+        assert!(normal.query_by_label("Upstream DeckCraft").is_some());
 
         let embedded = about(true);
-        assert!(embedded.query_by_label("Join our community on Discord").is_none());
-        assert!(embedded.query_by_label("getartcraft.com/apps/deckcraft").is_some());
-        assert!(embedded.query_by_label("Source on GitHub").is_some());
+        assert!(embedded.query_by_label("ProWebDevSolutions").is_none());
+        assert!(embedded.query_by_label("github.com/Gerbzz/SlideStrike").is_some());
+        assert!(embedded.query_by_label("Upstream DeckCraft").is_some());
     }
 }

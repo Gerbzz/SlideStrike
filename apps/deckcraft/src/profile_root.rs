@@ -6,14 +6,13 @@ use std::path::PathBuf;
 use craft_nightly::AppProfileSpec;
 
 /// Canonical application identifier for DeckCraft nightly profile isolation.
-pub const APP_ID: &str = "deckcraft";
+pub const APP_ID: &str = "slidestrike";
 
-const STABLE_DIR_NAMES: &[&str] = &["DeckCraft", "deckcraft"];
+const STABLE_DIR_NAMES: &[&str] = &["SlideStrike", "slidestrike", "DeckCraft", "deckcraft"];
 const FOLDER_ONLY_ENTRIES: &[&str] = &["Recovery", "Dictionaries", crate::LOG_DIR];
 
-/// Builds DeckCraft's [`AppProfileSpec`] for `craft-nightly`, preserving DeckCraft's exact
-/// stable directory names, portable markers, folder-only entries, and OS-specific extra
-/// forbidden roots.
+/// Builds SlideStrike's [`AppProfileSpec`] for `craft-nightly`, preserving stable directory names,
+/// portable markers, folder-only entries, and OS-specific extra forbidden roots.
 pub fn spec() -> AppProfileSpec {
     spec_with(|k| std::env::var_os(k))
 }
@@ -21,10 +20,10 @@ pub fn spec() -> AppProfileSpec {
 fn spec_with(env: impl Fn(&str) -> Option<OsString>) -> AppProfileSpec {
     AppProfileSpec {
         app_id: APP_ID,
-        display_name: "DeckCraft",
+        display_name: "SlideStrike",
         stable_dir_names: STABLE_DIR_NAMES,
-        stable_package_id: "ai.storyteller.deckcraft",
-        nightly_package_id: "ai.storyteller.deckcraft.nightly",
+        stable_package_id: "org.strike.slidestrike",
+        nightly_package_id: "org.strike.slidestrike.nightly",
         profile_root_env: None,
         forbidden_env_vars: &[],
         portable_markers: &crate::app_dirs::PORTABLE_MARKERS,
@@ -129,11 +128,11 @@ mod tests {
     #[test]
     fn spec_preserves_deckcraft_isolation_constants() {
         let s = spec();
-        assert_eq!(s.app_id, "deckcraft");
-        assert_eq!(s.display_name, "DeckCraft");
-        assert_eq!(s.stable_dir_names, &["DeckCraft", "deckcraft"]);
-        assert_eq!(s.stable_package_id, "ai.storyteller.deckcraft");
-        assert_eq!(s.nightly_package_id, "ai.storyteller.deckcraft.nightly");
+        assert_eq!(s.app_id, "slidestrike");
+        assert_eq!(s.display_name, "SlideStrike");
+        assert_eq!(s.stable_dir_names, &["SlideStrike", "slidestrike", "DeckCraft", "deckcraft"]);
+        assert_eq!(s.stable_package_id, "org.strike.slidestrike");
+        assert_eq!(s.nightly_package_id, "org.strike.slidestrike.nightly");
         assert_eq!(s.profile_root_env, None);
         assert!(s.forbidden_env_vars.is_empty());
         assert_eq!(s.portable_markers, &["portable.txt"]);

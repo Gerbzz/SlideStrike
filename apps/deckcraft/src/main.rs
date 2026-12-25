@@ -54,9 +54,9 @@ use craft::window::Prefix;
 use craft::window::policy::{Frame, TitleBarPref, decide_for};
 use deckcraft_ui_egui::{Platform, SlideApp};
 
-const NAMES: LogNames = LogNames::new("deckcraft");
+const NAMES: LogNames = LogNames::new("slidestrike");
 const PREFIX: Prefix = Prefix::new("DECKCRAFT");
-const ICON_128: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.deckcraft.png");
+const ICON_128: &[u8] = include_bytes!("../../../assets/app-icon/slidestrike-geometric-256.png");
 
 struct App {
     app: SlideApp,
@@ -92,7 +92,7 @@ impl eframe::App for App {
 fn desktop_platform(install: InstallSpec, settings: Location, wake: Wake, at_exit: Option<Box<dyn FnOnce()>>) -> (Platform, FilePanels) {
     let (service, panels) = FileService::new(wake);
     let host = Host::builder(AppInfo {
-        id: "deckcraft",
+        id: "slidestrike",
         name: deckcraft_ui_egui::os_window::name_for(deckcraft_ui_egui::os_window::identity()),
         version: env!("CARGO_PKG_VERSION"),
     })
@@ -134,7 +134,7 @@ fn agents_link(ctx: &egui::Context, dir: std::path::PathBuf, control: bool, laun
     let save: SaveFn = Box::new(move |settings| {
         write_agent_settings(&save_dir, settings).map_err(|e| format!("couldn't save the agent settings in {}: {e}", save_dir.display()))
     });
-    let version = format!("DeckCraft {}", deckcraft_ui_egui::flavor::version());
+    let version = format!("SlideStrike {}", deckcraft_ui_egui::flavor::version());
     let agents = Agents::new(Some(dir.clone()), version, switch, agent_settings::read_settings(&dir), save);
     if control { agents.launched_with_control(launched.map(|l| l.addr.port())) } else { agents }
 }
@@ -217,11 +217,7 @@ fn startup(nightly: bool, args: impl IntoIterator<Item = String>) -> Result<Star
 }
 
 fn app_icon() -> Option<egui::IconData> {
-    // The window icon follows the compiled channel, so a Nightly window is not the stable icon.
-    #[cfg(deckcraft_nightly_v1)]
-    let png: &[u8] = include_bytes!("../../../assets/app-icon/deckcraft-nightly.png");
-    #[cfg(not(deckcraft_nightly_v1))]
-    let png: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.deckcraft.png");
+    let png: &[u8] = include_bytes!("../../../assets/app-icon/slidestrike-geometric-256.png");
     eframe::icon_data::from_png_bytes(png).map_err(|e| log::warn!("app icon: {e}")).ok()
 }
 
@@ -236,7 +232,7 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
         && argv.first().is_some_and(|arg| arg == "--version" || arg == "-V")
     {
         use std::io::Write as _;
-        let _ = writeln!(std::io::stdout(), "DeckCraft {}", build_flavor::version(build_flavor::COMPILED, deckcraft_ui_egui::flavor::version()));
+        let _ = writeln!(std::io::stdout(), "SlideStrike {}", build_flavor::version(build_flavor::COMPILED, deckcraft_ui_egui::flavor::version()));
         return None;
     }
     let early = launch_profile::prepare(build_flavor::COMPILED, argv).unwrap_or_else(|error| {
@@ -247,7 +243,7 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
     // [--] --version`: answered before process identity, IPC or any window.
     if build_flavor::COMPILED == build_flavor::BuildFlavor::NightlyV1 && early.is_version_query() {
         use std::io::Write as _;
-        let _ = writeln!(std::io::stdout(), "DeckCraft {}", build_flavor::version(build_flavor::COMPILED, deckcraft_ui_egui::flavor::version()));
+        let _ = writeln!(std::io::stdout(), "SlideStrike {}", build_flavor::version(build_flavor::COMPILED, deckcraft_ui_egui::flavor::version()));
         return None;
     }
     if let Err(error) = initialize_nightly_process_identity() {
@@ -283,18 +279,18 @@ fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, maco
 }
 
 fn report_launch_profile_error(error: &str) {
-    eprintln!("DeckCraft launch profile: {error}");
+    eprintln!("SlideStrike launch profile: {error}");
     let desktop_session = cfg!(windows)
         || cfg!(target_os = "macos")
         || (cfg!(target_os = "linux") && ["DISPLAY", "WAYLAND_DISPLAY"].into_iter().any(|key| std::env::var_os(key).is_some_and(|v| !v.is_empty())));
     if refusal_dialog(build_flavor::COMPILED, desktop_session, cfg!(target_os = "macos")) {
         if let Err(error) = initialize_nightly_process_identity() {
-            eprintln!("DeckCraft launch profile: {error}");
+            eprintln!("SlideStrike launch profile: {error}");
             return;
         }
         #[cfg(any(windows, target_os = "linux", target_os = "macos"))]
         let _ = rfd::MessageDialog::new()
-            .set_title("DeckCraft Nightly")
+            .set_title("SlideStrike Nightly")
             .set_description(error)
             .set_level(rfd::MessageLevel::Error)
             .set_buttons(rfd::MessageButtons::Ok)
@@ -327,17 +323,8 @@ fn main() -> eframe::Result {
     let exit_notice = notice_shown.clone();
     // The engine's first Session chains its panic hook to the platform crash hook.
     let logger = logs::install(NAMES);
-    logs::crash::install("DeckCraft", env!("CARGO_PKG_VERSION"), None);
-    // Nightly is managed by ArtCraft Launcher: no stable self-update helper runs in it.
-    if !nightly
-        && let Some(done) = craft_update::self_update::finish(&deckcraft_ui_egui::UPDATE_APP, &std::env::args_os().skip(1).collect::<Vec<_>>())
-    {
-        if let Err(e) = done {
-            eprintln!("DeckCraft update helper failed: {e}");
-            std::process::exit(1);
-        }
-        return Ok(());
-    }
+    logs::crash::install("SlideStrike", env!("CARGO_PKG_VERSION"), None);
+    // Upstream self-update helper disabled in SlideStrike.
     let launch = startup(nightly, arguments.into_iter().map(|a| a.to_string_lossy().into_owned())).unwrap_or_else(|error| {
         eprintln!("error: {error}\nFor more information, try '--help'.");
         std::process::exit(USAGE_EXIT_CODE);
@@ -348,12 +335,12 @@ fn main() -> eframe::Result {
             return Ok(());
         }
         Startup::Version => {
-            println!("deckcraft {}", env!("CARGO_PKG_VERSION"));
+            println!("slidestrike {}", env!("CARGO_PKG_VERSION"));
             return Ok(());
         }
         Startup::Run { control, files, sample, show } => (control, files, sample, show),
     };
-    log::info!("DeckCraft {} ({} {})", deckcraft_ui_egui::flavor::version(), std::env::consts::OS, std::env::consts::ARCH);
+    log::info!("SlideStrike {} ({} {})", deckcraft_ui_egui::flavor::version(), std::env::consts::OS, std::env::consts::ARCH);
 
     // The log file lives under the settings directory; opened after the arguments, so `--help` and
     // `--version` leave no file behind. Records logged until now are written to it first.
@@ -368,7 +355,7 @@ fn main() -> eframe::Result {
             }
         }
     }
-    logs::crash::install("DeckCraft", env!("CARGO_PKG_VERSION"), log_dir);
+    logs::crash::install("SlideStrike", env!("CARGO_PKG_VERSION"), log_dir);
     #[cfg(all(unix, not(target_os = "macos")))]
     let backend = match display::choose_from_env() {
         display::Choice::X11 => Backend::X11,
@@ -478,10 +465,8 @@ fn main() -> eframe::Result {
             if !nightly && let Location::Dir(dir) = &settings_location {
                 app.with_agents(agents_link(ctx, dir.clone(), control.port.is_some(), listening.as_ref()));
             }
-            if !nightly {
-                // Nightly is managed by ArtCraft Launcher: no self-update prompt or stable feed.
-                app.enable_update_checks();
-            }
+            // Upstream auto-update checks are disabled in SlideStrike.
+            app.disable_updates();
             // Finder can't make an app the default for a file type while it runs from a disk image
             // or a quarantine location (#1305). A standing notice, not a status message: opening
             // the file Finder launched us with clears the status.
@@ -503,9 +488,9 @@ fn main() -> eframe::Result {
                 deckcraft_engine::spell::set_user_dictionary_path(dictionary);
             }
             if session_unavailable {
-                app.set_status("Another DeckCraft Nightly window owns this profile: its session health is unavailable here.");
+                app.set_status("Another SlideStrike Nightly window owns this profile: its session health is unavailable here.");
             } else if previous_unclean {
-                app.set_status("DeckCraft Nightly closed unexpectedly last time.");
+                app.set_status("SlideStrike Nightly closed unexpectedly last time.");
                 creator_notice.store(true, std::sync::atomic::Ordering::Relaxed);
             }
             if sample && let Err(e) = deckcraft_engine::sample::open_sample(&mut app.session) {
@@ -554,7 +539,7 @@ mod tests {
     #[test]
     fn both_crates_agree_on_the_compiled_channel() {
         assert_eq!(build_flavor::COMPILED == build_flavor::BuildFlavor::NightlyV1, deckcraft_ui_egui::flavor::is_nightly());
-        assert_eq!(deckcraft_ui_egui::os_window::name_for(deckcraft_ui_egui::os_window::LaunchIdentity::NightlyV1), "DeckCraft Nightly");
+        assert_eq!(deckcraft_ui_egui::os_window::name_for(deckcraft_ui_egui::os_window::LaunchIdentity::NightlyV1), "SlideStrike Nightly");
     }
 
     /// Repeated exit paths must not finish a successor's Nightly record or start an update twice.

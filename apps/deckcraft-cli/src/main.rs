@@ -113,8 +113,8 @@ fn main() -> ExitCode {
         Some("app") => report(app(rest)),
         Some("mcp") => report(mcp(rest)),
         Some("links") => {
-            use deckcraft_engine::links::{APP_PAGE, DISCORD, GITHUB, WEBSITE};
-            outln!("Discord   {DISCORD}\nWebsite   {WEBSITE}\nApp page  {APP_PAGE}\nGitHub    {GITHUB}");
+            use deckcraft_engine::links::{APP_PAGE, GITHUB, UPSTREAM, WEBSITE};
+            outln!("Website   {WEBSITE}\nApp page  {APP_PAGE}\nGitHub    {GITHUB}\nUpstream  {UPSTREAM}");
             ExitCode::SUCCESS
         }
         Some(other) => unknown(other),
@@ -138,7 +138,7 @@ fn unknown(sub: &str) -> ExitCode {
 
 fn usage() -> ExitCode {
     eprintln!("{}", help::overview());
-    eprintln!("\nCommunity: {}  ·  {}", deckcraft_engine::links::DISCORD, deckcraft_engine::links::APP_PAGE);
+    eprintln!("\nWebsite: {}  ·  {}", deckcraft_engine::links::WEBSITE, deckcraft_engine::links::APP_PAGE);
     ExitCode::FAILURE
 }
 

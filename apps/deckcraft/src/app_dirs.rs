@@ -91,11 +91,11 @@ mod tests {
         let env = env(&[("HOME", home), ("APPDATA", r"C:\Users\me\AppData\Roaming"), ("XDG_CONFIG_HOME", "/xdg/config")]);
         let dir = platform_dir(|k| env.get(k).cloned()).expect("a platform directory");
         if cfg!(target_os = "macos") {
-            assert_eq!(dir, PathBuf::from(home).join("Library/Application Support/DeckCraft"));
+            assert_eq!(dir, PathBuf::from(home).join("Library/Application Support/SlideStrike"));
         } else if cfg!(windows) {
-            assert_eq!(dir, PathBuf::from(r"C:\Users\me\AppData\Roaming").join("DeckCraft"));
+            assert_eq!(dir, PathBuf::from(r"C:\Users\me\AppData\Roaming").join("SlideStrike"));
         } else {
-            assert_eq!(dir, PathBuf::from("/xdg/config").join("deckcraft"));
+            assert_eq!(dir, PathBuf::from("/xdg/config").join("slidestrike"));
         }
     }
 

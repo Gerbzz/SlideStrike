@@ -28,8 +28,7 @@ fn main() {
             std::process::exit(1);
         }
     };
-    println!("cargo:rerun-if-changed=../../assets/app-icon/deckcraft.ico");
-    println!("cargo:rerun-if-changed=../../assets/app-icon/deckcraft-nightly.ico");
+    println!("cargo:rerun-if-changed=../../assets/app-icon/slidestrike-geometric.ico");
     println!("cargo:rerun-if-env-changed=DECKCRAFT_REQUIRE_WINRES");
     println!("cargo:rerun-if-env-changed=DECKCRAFT_VERSION");
     let built_version = if nightly {
@@ -50,12 +49,12 @@ fn main() {
     }
     let mut res = winresource::WindowsResource::new();
     res.set_icon(build_channel::windows_icon_path(nightly))
-        .set("ProductName", if nightly { "DeckCraft Nightly" } else { "DeckCraft" })
-        .set("FileDescription", if nightly { "DeckCraft Nightly presentations" } else { "DeckCraft presentations" })
-        .set("CompanyName", "Learning Machines LLC")
-        .set("LegalCopyright", "Copyright (c) the DeckCraft authors. MIT OR Apache-2.0.")
-        .set("OriginalFilename", "deckcraft.exe")
-        .set("InternalName", "deckcraft");
+        .set("ProductName", if nightly { "SlideStrike Nightly" } else { "SlideStrike" })
+        .set("FileDescription", if nightly { "SlideStrike Nightly presentations" } else { "SlideStrike presentations" })
+        .set("CompanyName", "ProWebDevSolutions")
+        .set("LegalCopyright", "Copyright (c) the DeckCraft authors. MIT OR Apache-2.0. SlideStrike marks (c) ProWebDevSolutions.")
+        .set("OriginalFilename", "slidestrike.exe")
+        .set("InternalName", "slidestrike");
     if nightly {
         // The Launcher verifies the PE ProductVersion against the exact feed identity, not FileVersion.
         res.set("ProductVersion", &built_version);
@@ -65,6 +64,6 @@ fn main() {
             eprintln!("embedding Windows resources failed: {e}");
             std::process::exit(1);
         }
-        println!("cargo:warning=deckcraft.exe built without icon/version resources: {e}");
+        println!("cargo:warning=slidestrike.exe built without icon/version resources: {e}");
     }
 }

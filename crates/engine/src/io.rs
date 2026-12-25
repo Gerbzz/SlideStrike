@@ -29,6 +29,9 @@ pub fn write_file(path: &str, bytes: &[u8]) -> Result<(), String> {
     use std::io::Write;
     use std::sync::atomic::{AtomicU64, Ordering};
     static COUNTER: AtomicU64 = AtomicU64::new(0);
+    if std::path::Path::new(path).extension().and_then(|ext| ext.to_str()).is_some_and(|ext| ext.eq_ignore_ascii_case("sstrike")) {
+        return Err("choose a new .deckcraft or .pptx path; .sstrike is reserved for older Strike decks".into());
+    }
     crate::file_access::check_write(path)?;
     let err = |e: std::io::Error| format!("{path}: {e}");
 
@@ -176,5 +179,17 @@ mod tests {
         assert!(res.unwrap_err().contains("outside the write root"));
         assert_eq!(std::fs::read_dir(&base).unwrap().count(), 1, "only the root is there");
         let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn write_file_refuses_legacy_sstrike_extension() {
+        let dir = std::env::temp_dir().join(format!("slidestrike_io_sstrike_test_{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let path = dir.join("legacy.SSTRIKE");
+        std::fs::write(&path, b"original deck bytes").unwrap();
+        let err = write_file(path.to_str().unwrap(), b"native bytes").unwrap_err();
+        assert!(err.contains(".sstrike is reserved"), "unexpected error: {err}");
+        assert_eq!(std::fs::read(&path).unwrap(), b"original deck bytes");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

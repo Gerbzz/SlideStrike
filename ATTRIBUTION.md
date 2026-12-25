@@ -1,8 +1,11 @@
 # Attribution
 
+SlideStrike is built on the [`storytold/deckcraft`](https://github.com/storytold/deckcraft) source graph (`cf4aeb02a34afd3d2a900f551ec5d454497c9920`, v0.20.0). Upstream ArtCraft brand marks (`docs/brand/`) and DeckCraft app icons (`assets/app-icon/deckcraft*`) were removed and replaced with original SlideStrike / PWDS brand assets (`assets/branding/`, `assets/app-icon/slidestrike-geometric*`), which are separate brand marks and are not licensed under MIT/Apache-2.0. See [ADAPTATION.md](ADAPTATION.md) and [SOURCE_SCOPE.md](SOURCE_SCOPE.md).
+
+The original upstream DeckCraft attribution table is retained below for source provenance.
+
 Every asset DeckCraft includes, bundles, embeds at build time or shows in its documentation, with
-its author, source and licence. The policy is in [AGENTS.md](AGENTS.md) §1. `cargo xtask assets`
-fails if a file under `assets/`, `docs/images/` or `docs/brand/` is missing from this table.
+its author, source and licence. `cargo xtask assets` checks asset rows when run.
 
 DeckCraft contains **no Microsoft, Adobe, Avid or Autodesk iconography, images, fonts, themes,
 templates or other assets**. Its themes, colour schemes, layouts, preset-shape geometry, sample

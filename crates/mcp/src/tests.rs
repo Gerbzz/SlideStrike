@@ -22,7 +22,7 @@ fn oversized_stdio_frame_is_drained_before_the_next_request() {
     assert_eq!(replies[0]["error"]["code"], -32600);
     assert!(replies[0]["error"]["message"].as_str().unwrap().contains("too large"));
     assert_eq!(replies[1]["id"], 1);
-    assert_eq!(replies[1]["result"]["serverInfo"]["name"], "deckcraft");
+    assert_eq!(replies[1]["result"]["serverInfo"]["name"], "slidestrike");
 }
 
 #[test]
@@ -35,7 +35,7 @@ fn invalid_utf8_stdio_frame_gets_a_parse_error_and_does_not_stop_serving() {
     assert_eq!(replies.len(), 2);
     assert_eq!(replies[0]["error"]["code"], -32700);
     assert!(replies[0]["error"]["message"].as_str().unwrap().contains("UTF-8"));
-    assert_eq!(replies[1]["result"]["serverInfo"]["name"], "deckcraft");
+    assert_eq!(replies[1]["result"]["serverInfo"]["name"], "slidestrike");
 }
 
 fn tool(s: &mut Server, name: &str, args: Value) -> Value {
@@ -51,7 +51,7 @@ fn tool(s: &mut Server, name: &str, args: Value) -> Value {
 fn handshake_and_tool_list() {
     let mut s = Server::new(Box::new(Headless::new()));
     let r = call(&mut s, 1, "initialize", json!({"protocolVersion": "2025-06-18"}));
-    assert_eq!(r["result"]["serverInfo"]["name"], "deckcraft");
+    assert_eq!(r["result"]["serverInfo"]["name"], "slidestrike");
     let tools = call(&mut s, 2, "tools/list", json!({}));
     let names: Vec<&str> = tools["result"]["tools"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap()).collect();
     for n in ["run_command", "render_slide", "add_slide", "add_shape", "pointer", "inspect_slide"] {
@@ -385,7 +385,7 @@ fn stdio_initialize_negotiation_transcript() {
     for (i, version) in craft_mcp_server::SUPPORTED_VERSIONS.iter().enumerate() {
         assert_eq!(replies[i]["id"], i + 1);
         assert_eq!(replies[i]["result"]["protocolVersion"], *version);
-        assert_eq!(replies[i]["result"]["serverInfo"]["name"], "deckcraft");
+        assert_eq!(replies[i]["result"]["serverInfo"]["name"], "slidestrike");
     }
     let fallback = &replies[craft_mcp_server::SUPPORTED_VERSIONS.len()];
     assert_eq!(fallback["id"], 99);
@@ -414,7 +414,7 @@ fn stdio_cancel_and_batch_transcript() {
     let replies: Vec<Value> = std::str::from_utf8(&out).unwrap().lines().map(|l| serde_json::from_str(l).unwrap()).collect();
     assert_eq!(replies.len(), 4, "{replies:?}");
     assert_eq!(replies[0]["id"], 1);
-    assert_eq!(replies[0]["result"]["serverInfo"]["name"], "deckcraft");
+    assert_eq!(replies[0]["result"]["serverInfo"]["name"], "slidestrike");
     assert_eq!(replies[1]["id"], Value::Null);
     assert_eq!(replies[1]["error"]["code"], -32600);
     assert_eq!(replies[2], json!([{"jsonrpc": "2.0", "id": 2, "result": {}}]));

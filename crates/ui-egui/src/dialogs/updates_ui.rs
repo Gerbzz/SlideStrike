@@ -5,14 +5,17 @@ use craft::ui::dialog::{DialogHost, DialogResult};
 use craft::ui::runtime::windows::{WindowAction, WindowHost};
 
 use craft::update::stack_dialogs::{CheckChoice, UpdateCheckDialog};
+#[allow(unused_imports)]
 use craft::update::updater::{self, Action, Status, Updater};
 
 use crate::SlideApp;
 
+#[allow(dead_code)]
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-const NIGHTLY_UPDATES: &str = "DeckCraft Nightly is updated by ArtCraft Launcher";
-const FLATPAK_UPDATES: &str = "Update DeckCraft using your software manager or run flatpak update outside the sandbox. For a standalone .flatpak bundle without an update remote, download the newer bundle and install it outside the sandbox with flatpak install --user --reinstall <new-file.flatpak>.";
+const DISABLED_UPDATES: &str = "Automatic update checks are disabled in SlideStrike. Visit github.com/Gerbzz/SlideStrike for updates.";
+const NIGHTLY_UPDATES: &str = "SlideStrike Nightly is updated by PWDS Strike Launcher";
+const FLATPAK_UPDATES: &str = "Update SlideStrike using your software manager or run flatpak update outside the sandbox. For a standalone .flatpak bundle without an update remote, download the newer bundle and install it outside the sandbox with flatpak install --user --reinstall <new-file.flatpak>.";
 
 pub(crate) struct Runtime {
     /// Managed installs keep only their notice, without even the constructor's version-override
@@ -25,26 +28,32 @@ pub(crate) struct Runtime {
 
 impl Default for Runtime {
     fn default() -> Self {
-        Self::new(crate::os_window::stable_services_allowed(), craft::update::process::in_sandbox())
+        Self { updater: Err(DISABLED_UPDATES), enabled: false, check_requested: false }
     }
 }
 
 impl Runtime {
     /// Sample the install policy once, before constructing any self-update services.
+    #[allow(dead_code)]
     fn new(stable_services: bool, flatpak: bool) -> Self {
         let updater = if flatpak {
             Err(FLATPAK_UPDATES)
         } else if !stable_services {
             Err(NIGHTLY_UPDATES)
         } else {
-            Ok(Updater::new(&crate::UPDATE_APP, VERSION))
+            Err(DISABLED_UPDATES)
         };
         Self { updater, enabled: false, check_requested: false }
     }
 }
 
+pub(crate) fn disable_updates(app: &mut SlideApp) {
+    app.updates_rt = Runtime::default();
+}
+
+#[allow(dead_code)]
 pub(crate) fn enable(app: &mut SlideApp) {
-    app.updates_rt.enabled = true;
+    app.updates_rt.enabled = false;
 }
 
 /// Help > Check for Updates…: checks native Stable, or explains how a managed install is updated.

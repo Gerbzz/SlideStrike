@@ -13,8 +13,8 @@ pub fn is_nightly_version(version: &str) -> bool {
         && digits(parts[2])
         && parts[3].strip_prefix('g').is_some_and(|sha| sha.len() == 12 && sha.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)))
 }
-pub fn windows_icon_path(nightly: bool) -> &'static str {
-    if nightly { "../../assets/app-icon/deckcraft-nightly.ico" } else { "../../assets/app-icon/deckcraft.ico" }
+pub fn windows_icon_path(_nightly: bool) -> &'static str {
+    "../../assets/app-icon/slidestrike-geometric.ico"
 }
 
 #[cfg(test)]
@@ -22,8 +22,8 @@ mod tests {
     use super::*;
     #[test]
     fn windows_resource_uses_the_flavor_specific_icon_without_changing_stable() {
-        assert_eq!(windows_icon_path(false), "../../assets/app-icon/deckcraft.ico");
-        assert_eq!(windows_icon_path(true), "../../assets/app-icon/deckcraft-nightly.ico");
+        assert_eq!(windows_icon_path(false), "../../assets/app-icon/slidestrike-geometric.ico");
+        assert_eq!(windows_icon_path(true), "../../assets/app-icon/slidestrike-geometric.ico");
     }
 
     #[test]

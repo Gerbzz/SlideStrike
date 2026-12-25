@@ -12,11 +12,13 @@ macro_rules! tl {
     };
 }
 
-/// DeckCraft's identity for the update prompt and installed application menu.
+/// SlideStrike's identity for the application menu (auto-update checks disabled).
 #[cfg(not(target_arch = "wasm32"))]
 pub const UPDATE_APP: craft::update::app::App = craft::update::app::App {
-    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.deckcraft.png")),
-    accent: Some([0xf0, 0x7a, 0x1e]),
+    name: "SlideStrike",
+    repo: "Gerbzz/SlideStrike",
+    icon_png: Some(include_bytes!("../../../assets/app-icon/slidestrike-geometric-256.png")),
+    accent: Some([0xf9, 0x73, 0x16]),
     ..craft::update::suite::DECKCRAFT
 };
 

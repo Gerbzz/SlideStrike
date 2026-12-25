@@ -294,10 +294,16 @@ impl SlideApp {
         self.shown_fresh_status().or_else(|| self.standing_status.clone())
     }
 
-    /// Enables the desktop's automatic release check.
+    /// Enables the desktop's automatic release check (no-op in SlideStrike; upstream checks disabled).
     #[cfg(not(target_arch = "wasm32"))]
     pub fn enable_update_checks(&mut self) {
-        updates_ui::enable(self);
+        updates_ui::disable_updates(self);
+    }
+
+    /// Explicitly disables upstream auto-update checks.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn disable_updates(&mut self) {
+        updates_ui::disable_updates(self);
     }
 
     /// Starts the prepared update helper after settings have been saved.
