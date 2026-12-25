@@ -24,7 +24,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -163,7 +163,7 @@ jobs:
           Get-Item -LiteralPath $zipPath, (Join-Path $distDir 'build-manifest.json'), "$zipPath.sha256" | Format-Table Name, Length
 
       - name: Upload workflow artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: SlideStrike-windows-x64
           path: |
