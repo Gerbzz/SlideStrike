@@ -1,0 +1,17 @@
+[package]
+name = "slidestrike"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "GUI-free legacy .sstrike archive reader and validator"
+
+# Standalone legacy reader isolated from the root SlideStrike workspace.
+[workspace]
+
+[dependencies]
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+uuid = { version = "=1.26.1", features = ["serde", "v4"] }
+zip = { version = "9.0.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
