@@ -283,7 +283,7 @@ impl Backend for LiveBackend {
     }
 
     fn describe(&self) -> String {
-        "the open DeckCraft window while AI agents may use it (ArtCraft Launcher › Settings › AI agents), otherwise a session without a window".into()
+        "the open SlideStrike window while AI agents may use it (PWDS Strike Launcher › Settings › AI agents), otherwise a session without a window".into()
     }
 }
 

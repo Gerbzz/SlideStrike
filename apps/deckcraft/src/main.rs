@@ -1,8 +1,8 @@
-//! DeckCraft desktop app.
+//! SlideStrike desktop app.
 //!
-//! Usage: `deckcraft [--control <port>] [--control-token <token> | --control-token-file <path>] [--sample] [--show] [files…]`
+//! Usage: `slidestrike [--control <port>] [--control-token <token> | --control-token-file <path>] [--sample] [--show] [files…]`
 //! A PowerPoint Show (`.ppsx`) given last starts its slide show, as a double-click does in PowerPoint.
-//! `deckcraft --help` prints the flags and exits. `deckcraft --version` prints the version and exits.
+//! `slidestrike --help` prints the flags and exits. `slidestrike --version` prints the version and exits.
 //!
 //! `--control <port>` (or `DECKCRAFT_CONTROL_PORT`) starts an authenticated localhost JSON-lines server.
 //! Supply `--control-token` or `--control-token-file`, or use the per-launch token printed to stderr.
@@ -145,7 +145,7 @@ fn decode_png(bytes: &[u8]) -> Option<ClipboardImage> {
 }
 
 const USAGE: &str = "\
-Usage: deckcraft [--control PORT] [--control-token TOKEN | --control-token-file PATH] [--sample] [--show] [FILE...]
+Usage: slidestrike [--control PORT] [--control-token TOKEN | --control-token-file PATH] [--sample] [--show] [FILE...]
 
   --control PORT           JSON control server on 127.0.0.1:PORT
   --control-token TOKEN    authenticate with a 64-character hexadecimal token

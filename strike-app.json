@@ -1,0 +1,17 @@
+{
+  "id": "slidestrike",
+  "name": "SlideStrike",
+  "repo": "Gerbzz/SlideStrike",
+  "category": "office",
+  "lane": "bucket_a",
+  "upstream": "storytold/deckcraft",
+  "upstream_commit": "cf4aeb02a34afd3d2a900f551ec5d454497c9920",
+  "version": "0.20.0",
+  "stack": "rust-egui",
+  "app_id": "org.strike.slidestrike",
+  "binary_name": "slidestrike.exe",
+  "cli_binary_name": "deckcraft-cli.exe",
+  "portable_zip_pattern": "SlideStrike-windows-x64.zip",
+  "appdata_dir": "%APPDATA%\\SlideStrike",
+  "release_workflow": ".github/workflows/release-windows.yml"
+}

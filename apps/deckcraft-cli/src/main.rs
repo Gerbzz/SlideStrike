@@ -737,7 +737,7 @@ fn app(args: &[String]) -> Result<(), String> {
 
 /// The stderr line `mcp --connect` prints: the flag works for one more release.
 #[cfg(not(target_arch = "wasm32"))]
-const CONNECT_DEPRECATED: &str = "deckcraft-cli: --connect is deprecated and will be removed in a later release; plain `deckcraft-cli mcp` finds the open DeckCraft window while AI agents are on in ArtCraft Launcher › Settings › AI agents";
+const CONNECT_DEPRECATED: &str = "deckcraft-cli: --connect is deprecated and will be removed in a later release; plain `deckcraft-cli mcp` finds the open SlideStrike window while AI agents are on in PWDS Strike Launcher › Settings › AI agents";
 
 /// Plain `mcp`'s window lookup: the agent settings in the app's settings folder `dir`, the
 /// closed-app choice (`--when-closed` overrides the saved one) and the desktop app beside this CLI

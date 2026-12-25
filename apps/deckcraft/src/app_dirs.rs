@@ -4,8 +4,8 @@
 //! In order:
 //! 1. A selected Nightly profile root ([`crate::launch_profile`]): everything lives under it, and
 //!    nothing is read from or written to a stable folder.
-//! 2. The platform convention: macOS `~/Library/Application Support/DeckCraft`, Windows
-//!    `%APPDATA%\DeckCraft`, Linux `$XDG_CONFIG_HOME/deckcraft` or `~/.config/deckcraft`.
+//! 2. The platform convention: macOS `~/Library/Application Support/SlideStrike`, Windows
+//!    `%APPDATA%\SlideStrike`, Linux `$XDG_CONFIG_HOME/slidestrike` or `~/.config/slidestrike`.
 //!
 //! DeckCraft has no portable mode and no `DECKCRAFT_CONFIG_DIR` override, so the stable resolution
 //! is exactly the one `main.rs` used before the Nightly channel; the `craft-nightly` fence
