@@ -1,0 +1,11 @@
+kind = "app"
+categories = ["Office"]
+icon = "assets/app-icon/slidestrike-geometric-256.png"
+
+[linux.x86_64]
+asset = "slidestrike-{version}-linux-x86_64.tar.gz"
+exec = "slidestrike-{version}-linux-x86_64/bin/slidestrike"
+
+[linux.aarch64]
+asset = "slidestrike-{version}-linux-aarch64.tar.gz"
+exec = "slidestrike-{version}-linux-aarch64/bin/slidestrike"
