@@ -5,9 +5,9 @@ use craft::keymap::CommandRef;
 use craft::ui::menu::HelpEntry;
 use deckcraft_engine::cmd::needs_arguments;
 
-/// UI commands the palette leaves out: run with `{}` they only report a setting. Interface
-/// Language is picked in Preferences…, which the palette lists.
-const PALETTE_HIDDEN: &[&str] = &["app.language"];
+/// UI commands the palette leaves out: run with `{}` they only report a setting, or are disabled in
+/// SlideStrike builds. Interface Language is picked in Preferences…, which the palette lists.
+const PALETTE_HIDDEN: &[&str] = &["app.language", "app.checkUpdates"];
 
 /// A palette entry shown in the interface language and found by that label or the English one.
 fn entry(id: &'static str, label: &'static str) -> HelpEntry {
@@ -65,6 +65,7 @@ mod tests {
         let session = deckcraft_engine::Session::with_new();
         let entries = palette_entries(&session);
         assert!(entries.iter().all(|entry| entry.command().id != "app.language"));
+        assert!(entries.iter().all(|entry| entry.command().id != "app.checkUpdates"));
         assert!(entries.iter().any(|entry| entry.command().id == "app.preferences"));
     }
 }

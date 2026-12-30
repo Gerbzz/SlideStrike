@@ -51,15 +51,5 @@ pub(crate) fn draw(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             let _ = app.run(&select.id, select.params);
             let _ = app.run("draw.inkToShape", json!({}));
         }
-        for (icon, label, reason) in
-            [(Icon::InkToText, "Ink to Text", "Ink to Text (coming soon)"), (Icon::InkToMath, "Ink to Math", "Ink to Math (coming soon)")]
-        {
-            Button::new(crate::i18n::t_flat(label))
-                .icon(icon.id())
-                .arrangement(Arrangement::Stacked)
-                .enabled(false)
-                .tooltip(TooltipSpec::new(crate::i18n::t_flat(label)).disabled_text(tl!(reason)))
-                .show(ui);
-        }
     });
 }

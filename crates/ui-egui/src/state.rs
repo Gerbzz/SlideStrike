@@ -187,4 +187,6 @@ pub enum Brightness {
     Light,
     /// Dark window surfaces.
     Dark,
+    /// Follow the operating system's light or dark appearance.
+    System,
 }

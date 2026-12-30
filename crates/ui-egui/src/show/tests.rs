@@ -584,7 +584,7 @@ fn presenter_navigation_uses_its_own_keyboard_events() {
         }),
     );
     harness.run_steps(2);
-    harness.get_by_label("Next ▶").click();
+    harness.get_by_label("Next Slide").click();
     harness.run_steps(2);
     harness.key_press(egui::Key::Home);
     harness.run_steps(2);
@@ -611,12 +611,12 @@ fn presenter_navigation_uses_its_own_keyboard_events() {
     harness.key_press(egui::Key::ArrowRight);
     harness.run_steps(2);
     assert!(harness.state().show.as_ref().unwrap().ended);
-    harness.get_by_label("◀ Previous").click();
+    harness.get_by_label("Previous Slide").click();
     harness.run_steps(2);
     assert!(!harness.state().show.as_ref().unwrap().ended, "the presenter Previous button also leaves the end screen");
     harness.key_press(egui::Key::Home);
     harness.run_steps(2);
-    harness.get_by_label("Next ▶").click();
+    harness.get_by_label("Next Slide").click();
     harness.run_steps(2);
     assert_eq!(harness.state().show.as_ref().unwrap().state.slide, 1);
     harness.key_press(egui::Key::Space);
@@ -1495,7 +1495,7 @@ fn typed_digits_go_to_a_slide(presenter: bool) {
         let doc = h.state().session.active().unwrap().doc.clone();
         h.state_mut().show = Some(Show::new(&doc, 0, false, true));
         h.run_steps(2);
-        h.get_by_label("Next ▶").click();
+        h.get_by_label("Next Slide").click();
     } else {
         click_at(&mut h, pos2(500.0, 350.0));
     }

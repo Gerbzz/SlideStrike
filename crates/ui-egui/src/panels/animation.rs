@@ -93,12 +93,12 @@ pub(super) fn animation(app: &mut SlideApp, ui: &mut Ui) {
         .collect();
     let source = Rows { names, clicks };
     let playing = app.anim_preview_active();
-    let label = match (playing, from) {
-        (true, _) => "■ Stop",
-        (false, Some(_)) => "▶ Play From",
-        (false, None) => "▶ Play All",
+    let (icon, label) = match (playing, from) {
+        (true, _) => (Icon::Stop, "Stop"),
+        (false, Some(_)) => (Icon::Play, "Play From"),
+        (false, None) => (Icon::Play, "Play All"),
     };
-    if Button::new(label).show(ui).clicked() {
+    if Button::new(label).icon(icon.id()).show(ui).clicked() {
         let params = match (playing, from) {
             (false, Some(i)) => json!({"on": true, "from": i}),
             _ => json!({"on": !playing}),

@@ -12,14 +12,14 @@ fn about_info(show_community: bool) -> AboutInfo {
         format!(
             "{}\n{}",
             tl!("Build the story one slide at a time."),
-            tl!("Based on the DeckCraft pure-Rust presentation engine. Not affiliated with Microsoft.")
+            tl!("Pure-Rust presentation editor. Not affiliated with Microsoft.")
         ),
         build_version(),
     )
     .mark(AboutImage::svg(crate::flavor::app_name(), include_bytes!("../../../../assets/app-icon/slidestrike-geometric.svg")));
     let info = if show_community { info.community(AboutLink::new(tl!("ProWebDevSolutions"), links::WEBSITE)) } else { info };
-    info.links([AboutLink::new("github.com/Gerbzz/SlideStrike", links::APP_PAGE), AboutLink::new(tl!("Upstream DeckCraft"), links::UPSTREAM)])
-        .built_with(tl!("SlideStrike · Built on DeckCraft (MIT OR Apache-2.0) © ArtCraft Team and contributors"))
+    info.links([AboutLink::new("github.com/Gerbzz/SlideStrike", links::APP_PAGE)])
+        .built_with(tl!("SlideStrike · Pure-Rust presentation suite (MIT OR Apache-2.0)"))
 }
 
 /// "Version X.Y.Z", with the build of [`build_version`].
@@ -81,11 +81,9 @@ mod tests {
         let normal = about(false);
         assert!(normal.query_by_label("ProWebDevSolutions").is_some());
         assert!(normal.query_by_label("github.com/Gerbzz/SlideStrike").is_some());
-        assert!(normal.query_by_label("Upstream DeckCraft").is_some());
 
         let embedded = about(true);
         assert!(embedded.query_by_label("ProWebDevSolutions").is_none());
         assert!(embedded.query_by_label("github.com/Gerbzz/SlideStrike").is_some());
-        assert!(embedded.query_by_label("Upstream DeckCraft").is_some());
     }
 }

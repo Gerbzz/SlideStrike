@@ -2,7 +2,7 @@ use super::{Icon, SlideApp, json};
 use craft::keymap::CommandRef;
 use craft::menu::ribbon::{RibbonGroup, RibbonRow};
 use craft::ui::buttons::{Arrangement, Button, ToggleButton};
-use craft::ui::contract::{Props as _, Show as _, ShowContainer as _, TooltipSpec};
+use craft::ui::contract::{Props as _, Show as _, ShowContainer as _};
 use craft::ui::layout_components::Stack;
 use craft::ui::runtime::commands;
 
@@ -24,12 +24,6 @@ pub(crate) fn review(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             .show(ui);
     });
     row.group(RibbonGroup::new("review.language", "Language", Icon::Language.id().into()), |ui| {
-        Button::new(tl!("Translate"))
-            .icon(Icon::Translate.id())
-            .arrangement(Arrangement::Stacked)
-            .enabled(false)
-            .tooltip(TooltipSpec::new(tl!("Translate")).disabled_text(tl!("Translation needs a language model (not bundled)")))
-            .show(ui);
         Button::command(CommandRef::with_params("app.dialog", json!({"id": "language"})))
             .icon(Icon::Language.id())
             .label(tl!("Language"))

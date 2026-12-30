@@ -10,7 +10,7 @@ use craft::ui::buttons::IconButton;
 use craft::ui::contract::overlay::Anchor;
 use craft::ui::contract::{Bind, Entry, FieldLayout, Props as _, Show as _, ShowContainer as _, clicked};
 use craft::ui::form::Field;
-use craft::ui::layout_components::Row;
+use craft::ui::layout_components::{Row, Stack};
 use craft::ui::list::ThumbAspect;
 use craft::ui::pickers::Select;
 use craft::ui::popover::Popover;
@@ -78,8 +78,7 @@ fn c32(c: &ColorRef, sc: &ColorScheme) -> Color32 {
     theme::to_color32(c.resolve(sc, None))
 }
 
-const DIRECTIONS_LINEAR: [(&str, f64); 8] =
-    [("→", 0.0), ("↘", 45.0), ("↓", 90.0), ("↙", 135.0), ("←", 180.0), ("↖", 225.0), ("↑", 270.0), ("↗", 315.0)];
+const DIRECTIONS_LINEAR: [f64; 8] = [0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0];
 const DIRECTIONS_PATH: [(&str, [f64; 4]); 5] = [
     ("From center", [0.5, 0.5, 0.5, 0.5]),
     ("From top left", [0.0, 0.0, 1.0, 1.0]),
@@ -126,7 +125,7 @@ impl Glyph for DirectionGlyph {
         let stroke = egui::Stroke::new(tokens.stroke.thin, color);
         match self {
             Self::Linear(i) => {
-                let angle = DIRECTIONS_LINEAR[*i].1.to_radians() as f32;
+                let angle = DIRECTIONS_LINEAR[*i].to_radians() as f32;
                 let direction = vec2(angle.cos(), angle.sin());
                 let side = vec2(-direction.y, direction.x);
                 let length = rect.width().min(rect.height()) * 0.35;
@@ -147,21 +146,32 @@ impl Glyph for DirectionGlyph {
     }
 }
 
-/// The Direction row: a button per direction, the chosen one on, wrapping onto a second line where the pane is narrow;
-/// returns the index of a direction picked that is not the chosen one.
+/// The Direction control: arranges 8 linear directions into a balanced 4×2 grid (avoiding a 7+1
+/// orphan wrap in the 300px Format pane) and smaller sets in one row; returns the newly picked index.
 fn directions(ui: &mut Ui, glyphs: &'static [DirectionGlyph], names: &[Label], selected: Option<usize>) -> Option<usize> {
+    let per_row = if glyphs.len() == 8 { 4 } else { glyphs.len().max(1) };
     let mut field = Field::new(Word::plain(tl!("Direction"))).show(ui, |ui, _| {
-        let mut row = Row::new().wrap(true).show(ui, |ui, _| {
+        let mut stack = Stack::new().show(ui, |ui, _| {
             let mut picked = None;
-            for (i, (glyph, name)) in glyphs.iter().zip(names).enumerate() {
-                let button = IconButton::new(IconSpec::glyph(glyph)).label(name.clone()).selected(selected == Some(i)).id_salt(i).show(ui);
-                if clicked(&button) && selected != Some(i) {
+            for (row_idx, start) in (0..glyphs.len()).step_by(per_row).enumerate() {
+                let end = (start + per_row).min(glyphs.len());
+                let mut row = Row::new().id_salt(("dir-row", row_idx)).show(ui, |ui, _| {
+                    let mut row_picked = None;
+                    for i in start..end {
+                        let button = IconButton::new(IconSpec::glyph(&glyphs[i])).label(names[i].clone()).selected(selected == Some(i)).id_salt(i).show(ui);
+                        if clicked(&button) && selected != Some(i) {
+                            row_picked = Some(i);
+                        }
+                    }
+                    row_picked
+                });
+                if let Some(i) = row.settle(|_, value| value.take()).flatten() {
                     picked = Some(i);
                 }
             }
             picked
         });
-        row.settle(|_, picked| picked.take()).flatten()
+        stack.settle(|_, picked| picked.take()).flatten()
     });
     field.settle(|_, picked| picked.take()).flatten()
 }
@@ -249,10 +259,10 @@ pub(crate) fn gradient_editor(app: &mut crate::SlideApp, ui: &mut Ui, label: &st
     }
     match &g.shape {
         GradientShape::Linear { angle, scaled } => {
-            let names: Vec<_> = DIRECTIONS_LINEAR.iter().map(|(_, a)| Label::from(format!("{a}°"))).collect();
-            let selected = DIRECTIONS_LINEAR.iter().position(|(_, a)| (angle - a).abs() < 0.5);
+            let names: Vec<_> = DIRECTIONS_LINEAR.iter().map(|a| Label::from(format!("{a}°"))).collect();
+            let selected = DIRECTIONS_LINEAR.iter().position(|a| (angle - a).abs() < 0.5);
             if let Some(i) = directions(ui, &LINEAR_ICONS, &names, selected) {
-                out = Some(Gradient { shape: GradientShape::Linear { angle: DIRECTIONS_LINEAR[i].1, scaled: *scaled }, ..g.clone() });
+                out = Some(Gradient { shape: GradientShape::Linear { angle: DIRECTIONS_LINEAR[i], scaled: *scaled }, ..g.clone() });
             }
             let mut field = Field::new(Word::plain(tl!("Angle"))).show(ui, |ui, _| {
                 NumberField::new(Word::plain(tl!("Angle")), Bind::given(Some(*angle)))

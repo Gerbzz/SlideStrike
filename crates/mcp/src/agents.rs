@@ -33,8 +33,8 @@ use crate::headless::Headless;
 
 /// The id the ArtCraft Launcher's app list names DeckCraft by (its catalog id).
 pub const LAUNCHER_APP_ID: &str = "deckcraft";
-/// The app's name in messages and its default agent folder (`Documents/ArtCraft/Agents/DeckCraft`).
-pub const APP_NAME: &str = "DeckCraft";
+/// The app's name in messages and its default agent folder.
+pub const APP_NAME: &str = "SlideStrike";
 /// The desktop app's file name beside the CLI (without `.exe`).
 pub const APP_EXE: &str = "deckcraft";
 pub use crate::headless::{FOLDERS_METHOD, NEEDS_WINDOW};
@@ -87,10 +87,10 @@ impl Window {
             return Err(format!("{} answered the challenge without a proof; the agent token was not used", self.addr));
         };
         if !security::proof_matches(&self.token, ProofRole::Server, &client_nonce, &server_nonce, &server_proof) {
-            return Err(format!("{} could not prove it holds DeckCraft's agent token; nothing was sent to it", self.addr));
+            return Err(format!("{} could not prove it holds SlideStrike's agent token; nothing was sent to it", self.addr));
         }
         let proof = security::handshake_proof(&self.token, ProofRole::Client, &client_nonce, &server_nonce).map_err(|e| e.to_string())?;
-        round_trip(&mut conn, 0, security::AUTH_METHOD, json!({"proof": proof}))?.map_err(|e| format!("DeckCraft refused the agent token: {e}"))?;
+        round_trip(&mut conn, 0, security::AUTH_METHOD, json!({"proof": proof}))?.map_err(|e| format!("SlideStrike refused the agent token: {e}"))?;
         self.conn = Some(conn);
         Ok(())
     }
@@ -152,7 +152,7 @@ fn read_line(reader: &mut BufReader<TcpStream>, deadline: Instant) -> Result<Vec
 impl Backend for Window {
     fn call(&mut self, method: &str, params: Value) -> Result<Value, String> {
         if self.conn.is_none() {
-            self.connect().map_err(|e| format!("the DeckCraft window is not reachable: {e}; `{method}`: nothing was sent"))?;
+            self.connect().map_err(|e| format!("the SlideStrike window is not reachable: {e}; `{method}`: nothing was sent"))?;
         }
         let id = self.next_id;
         self.next_id = self.next_id.wrapping_add(1).max(1);
@@ -163,7 +163,7 @@ impl Backend for Window {
             Err(e) => {
                 self.conn = None;
                 Err(format!(
-                    "lost the connection to the DeckCraft window ({e}); `{method}` may or may not have run: check the document before retrying"
+                    "lost the connection to the SlideStrike window ({e}); `{method}` may or may not have run: check the document before retrying"
                 ))
             }
         }
@@ -174,7 +174,7 @@ impl Backend for Window {
     }
 
     fn describe(&self) -> String {
-        format!("the open DeckCraft window ({})", self.addr)
+        format!("the open SlideStrike window ({})", self.addr)
     }
 }
 

@@ -21,7 +21,7 @@ use deckcraft_model::{Fill, Shape, ShapeKind};
 use egui::Ui;
 use serde_json::json;
 
-use super::color_row::color_row;
+use super::color_row::{color_row_chip, resolve_srgba};
 use super::{SlideApp, cref_param, run};
 use crate::icons::Icon;
 
@@ -312,7 +312,12 @@ fn fill_options(app: &mut SlideApp, ui: &mut Ui, sh: &Shape) {
     }
     // A solid colour pick cannot edit a gradient stop or a pattern's two colours.
     if matches!(kind, "solid" | "auto") {
-        color_row(app, ui, &format!("shape:{}:fill", sh.id.0), "Color", Some("No Fill"), |app, pick| {
+        let fill_color = match &sh.fill {
+            Some(Fill::Solid { color }) => color.clone(),
+            _ => deckcraft_model::ColorRef::scheme(deckcraft_color::SchemeSlot::Accent1),
+        };
+        let chip = resolve_srgba(app, &fill_color);
+        color_row_chip(app, ui, &format!("shape:{}:fill", sh.id.0), "Color", chip, Some("No Fill"), |app, pick| {
             let params = pick.map_or_else(|| json!({"none": true}), |color| json!({"color": cref_param(&color)}));
             run(app, "shape.fill", params);
         });
@@ -366,7 +371,12 @@ fn line_options(app: &mut SlideApp, ui: &mut Ui, sh: &Shape) {
         };
         run(app, "shape.line", params);
     }
-    color_row(app, ui, &format!("shape:{}:line", sh.id.0), "Color", Some("No Outline"), |app, pick| {
+    let line_color = match sh.line.as_ref().and_then(|line| line.fill.as_ref()) {
+        Some(Fill::Solid { color }) => color.clone(),
+        _ => deckcraft_model::ColorRef::scheme(deckcraft_color::SchemeSlot::Tx1),
+    };
+    let line_chip = resolve_srgba(app, &line_color);
+    color_row_chip(app, ui, &format!("shape:{}:line", sh.id.0), "Color", line_chip, Some("No Outline"), |app, pick| {
         let params = pick.map_or_else(|| json!({"none": true}), |color| json!({"color": cref_param(&color)}));
         run(app, "shape.line", params);
     });
@@ -498,7 +508,17 @@ fn picture_fill_options(app: &mut SlideApp, ui: &mut Ui, picture: &deckcraft_mod
 fn text_tab(app: &mut SlideApp, ui: &mut Ui, sh: &Shape) {
     use deckcraft_model::text::{Anchor, AutoFit};
     Section::fixed(Word::plain(tl!("Text Fill"))).id_salt("text-fill").show(ui, |ui, _| {
-        color_row(app, ui, &format!("shape:{}:text-fill", sh.id.0), "Color", None, |app, pick| {
+        let text_color = sh
+            .text
+            .as_ref()
+            .and_then(|t| t.paragraphs.iter().flat_map(|p| p.runs.iter()).next())
+            .and_then(|r| match r.props.fill.as_ref() {
+                Some(Fill::Solid { color }) => Some(color.clone()),
+                _ => None,
+            })
+            .unwrap_or_else(|| deckcraft_model::ColorRef::scheme(deckcraft_color::SchemeSlot::Tx1));
+        let chip = resolve_srgba(app, &text_color);
+        color_row_chip(app, ui, &format!("shape:{}:text-fill", sh.id.0), "Color", chip, None, |app, pick| {
             if let Some(color) = pick {
                 run(app, "format.color", json!({"color": cref_param(&color)}));
             }

@@ -1,7 +1,7 @@
 //! Colour rows share the same conversion and delayed eyedropper route as ribbon menus.
 
 use craft::color_ui::ui::{ColorPick, ThemeColorMenu};
-use craft::theme::Srgba;
+use craft::theme::{Rgba, Srgba};
 use craft::ui::buttons::Button;
 use craft::ui::contract::{Bind, BodyCx, FieldLayout, Props as _, Show as _, ShowContainer as _, Trigger};
 use craft::ui::controls::disclosure::DisclosureGlyph;
@@ -51,7 +51,28 @@ pub(crate) fn take_color_answer(app: &mut SlideApp, key: &str) -> Option<Option<
     ThemeColorMenu::take_answer(&mut app.host_answers, key).and_then(color_ref)
 }
 
+/// Resolves a model [`ColorRef`] against the active presentation's theme colour scheme.
+pub(crate) fn resolve_srgba(app: &SlideApp, color: &ColorRef) -> Srgba {
+    let resolved = color.resolve(&app.color_scheme(), None);
+    Srgba::from(Rgba([resolved.r, resolved.g, resolved.b, resolved.a]))
+}
+
+/// Shows a labelled colour opener displaying `current` as a live colour swatch chip, keeping
+/// `plain` naming (`label == "Color"`) and an optional `none` menu item.
+pub(crate) fn color_row_chip(
+    app: &mut SlideApp,
+    ui: &mut Ui,
+    key: &str,
+    label: &str,
+    current: Srgba,
+    none: Option<&str>,
+    on_pick: impl FnOnce(&mut SlideApp, Option<ColorRef>),
+) {
+    color_opener(app, ui, key, label, Face::Chip { color: current, plain: label == "Color", none }, on_pick);
+}
+
 /// Shows a labelled colour opener for a semantic target/property key scoped to the active document.
+#[allow(dead_code)]
 pub(crate) fn color_row(
     app: &mut SlideApp,
     ui: &mut Ui,
@@ -73,10 +94,11 @@ pub(crate) fn color_row_showing(
     current: Srgba,
     on_pick: impl FnOnce(&mut SlideApp, Option<ColorRef>),
 ) {
-    color_opener(app, ui, key, label, Face::Chip(current), on_pick);
+    color_opener(app, ui, key, label, Face::Chip { color: current, plain: false, none: None }, on_pick);
 }
 
 /// Like [`color_row`], with the opener named by its label alone (`plain`) or as "{label} color".
+#[allow(dead_code)]
 pub(crate) fn color_row_named(
     app: &mut SlideApp,
     ui: &mut Ui,
@@ -93,17 +115,17 @@ pub(crate) fn color_row_named(
 #[derive(Clone, Copy)]
 enum Face<'a> {
     /// The word "Color", the opener named by its label alone (`plain`) or as "{label} color"; the menu offers `none`.
+    #[allow(dead_code)]
     Word { plain: bool, none: Option<&'a str> },
-    /// The current colour as a chip, the opener named "{label} color".
-    Chip(Srgba),
+    /// The current colour as a swatch chip, named by `plain` ("Color") or "{label} color", with optional `none` item.
+    Chip { color: Srgba, plain: bool, none: Option<&'a str> },
 }
 
 fn color_opener(app: &mut SlideApp, ui: &mut Ui, key: &str, label: &str, face: Face<'_>, on_pick: impl FnOnce(&mut SlideApp, Option<ColorRef>)) {
     let Some(uid) = app.session.active().map(|st| st.uid) else { return };
     let key = format!("fmt-color:{uid}:{key}");
     let (plain, none) = match face {
-        Face::Word { plain, none } => (plain, none),
-        Face::Chip(_) => (false, None),
+        Face::Word { plain, none } | Face::Chip { plain, none, .. } => (plain, none),
     };
     let name = if plain {
         Label::from(Word::plain(tl!("Color")))
@@ -113,7 +135,7 @@ fn color_opener(app: &mut SlideApp, ui: &mut Ui, key: &str, label: &str, face: F
     let mut field = Field::new(crate::i18n::t(label).to_owned()).layout(FieldLayout::Beside).id_salt(&key).show(ui, |ui, _| {
         let button = Button::new(name.clone()).keeps_name(true).trailing_icon(DisclosureGlyph::dropdown());
         match face {
-            Face::Chip(color) => button.icon(IconSpec::swatch(color)).painted(Label::Empty),
+            Face::Chip { color, .. } => button.icon(IconSpec::swatch(color)).painted(Label::Empty),
             Face::Word { .. } => button.painted(Word::plain(tl!("Color"))),
         }
         .show(ui)

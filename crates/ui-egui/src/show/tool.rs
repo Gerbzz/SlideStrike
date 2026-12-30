@@ -6,7 +6,7 @@ use craft::behavior::{CancelReason, Cursor, CursorIcon, PointerButton};
 use craft::keymap::Mods;
 use craft::ui::canvas::{CanvasTool, NavigationOptions, ToolAction, ToolContext, ToolKey, ToolPath, ToolPointer, TurnAxis, wheel_turn};
 use craft::ui::primitives::{DataStrokeWidth, DataWidth, Draw, HAlign, PaintShape, TextRun, Wrap};
-use craft::ui::style::{DataColor, Ink, StateSet, TypeRole};
+use craft::ui::style::{DataColor, StateSet, TypeRole};
 use deckcraft_anim::ShowAction;
 use deckcraft_model::Presentation;
 use egui::{Color32, CornerRadius, Rect, pos2, vec2};
@@ -406,7 +406,7 @@ fn hint(draw: &Draw<'_>, cx: &ToolContext<'_>, text: &str, place: HintPlace) {
     let pad = style.tokens.space.pad.control;
     let gap = style.tokens.space.gap.section;
     let align = if matches!(place, HintPlace::Top) { HAlign::Center } else { HAlign::Start };
-    let run = TextRun::new(text).role(TypeRole::BodyLarge).align(align).wrap(Wrap::Wrap).color(style.ink(Ink::OnDark));
+    let run = TextRun::new(text).role(TypeRole::BodyLarge).align(align).wrap(Wrap::Wrap).color(style.color(craft::theme::Rgba::WHITE));
     let room = match place {
         HintPlace::LowerStart(picture) => picture,
         HintPlace::Top | HintPlace::TopStart => cx.rect,

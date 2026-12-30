@@ -112,8 +112,16 @@ pub fn presenter_body(ui: &mut egui::Ui, _cx: &mut BodyCx<'_>, model: &Presenter
                     Text::new(position).shade(Shade::Muted).show(ui);
                 });
                 Row::new().gap(Gap::Item).show(ui, |ui, _| {
-                    Button::command(ShowCommands::Previous).label(Word::plain("◀ Previous")).show(ui);
-                    Button::command(ShowCommands::Next).label(Word::plain("Next ▶")).show(ui);
+                    Button::command(ShowCommands::Previous)
+                        .icon(crate::icons::Icon::ChevronLeft.id())
+                        .label(Word::plain(tl!("Previous Slide")))
+                        .painted(Word::plain(tl!("Previous")))
+                        .show(ui);
+                    Button::command(ShowCommands::Next)
+                        .label(Word::plain(tl!("Next Slide")))
+                        .painted(Word::plain(tl!("Next")))
+                        .trailing_icon(crate::icons::Icon::ChevronRight.id())
+                        .show(ui);
                     Button::command(ShowCommands::End).label(Word::plain(tl!("End Show"))).show(ui);
                 });
             });

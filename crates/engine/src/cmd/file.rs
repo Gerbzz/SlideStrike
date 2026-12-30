@@ -167,12 +167,12 @@ fn open_other(name: &str, bytes: &[u8]) -> Result<(Presentation, Vec<String>, Ve
         return Ok((p, lost_slides, warnings));
     }
     if deckcraft_pptx::is_encrypted(bytes) {
-        return Err(EngineError::Other(format!("{name} is password-protected. DeckCraft can't open password-protected presentations yet.")));
+        return Err(EngineError::Other(format!("{name} is password-protected. SlideStrike can't open password-protected presentations yet.")));
     }
     if deckcraft_ppt::sniff(bytes) {
         let (mut p, lost) = deckcraft_ppt::import_checked(bytes).map_err(|e| match e {
             deckcraft_ppt::PptError::Encrypted => {
-                EngineError::Other(format!("{name} is password-protected. DeckCraft can't open password-protected presentations yet."))
+                EngineError::Other(format!("{name} is password-protected. SlideStrike can't open password-protected presentations yet."))
             }
             other => EngineError::Other(format!("{name}: {other}")),
         })?;
@@ -196,7 +196,7 @@ fn open_other(name: &str, bytes: &[u8]) -> Result<(Presentation, Vec<String>, Ve
         }
         return Ok((p, vec![], vec![]));
     }
-    Err(EngineError::Other(format!("{name}: not a presentation DeckCraft can read")))
+    Err(EngineError::Other(format!("{name}: not a presentation SlideStrike can read")))
 }
 
 /// Fill in each audio and video clip's length and picture size from its bytes: a `.pptx` doesn't
@@ -586,7 +586,7 @@ pub fn validate_presentation_save(path: Option<&str>, format: Option<&str>) -> R
         .map(|path| {
             presentation_save_format(path).ok_or_else(|| {
                 EngineError::Other(format!(
-                    "{path}: DeckCraft cannot save this file type as a presentation; choose .deckcraft, .pptx, .potx or .ppsx, or use Export to make a copy"
+                    "{path}: SlideStrike cannot save this file type as a presentation; choose .deckcraft, .pptx, .potx or .ppsx, or use Export to make a copy"
                 ))
             })
         })
@@ -594,7 +594,7 @@ pub fn validate_presentation_save(path: Option<&str>, format: Option<&str>) -> R
     if let Some(format) = format {
         if !is_presentation_save_format(format) {
             return Err(EngineError::Other(format!(
-                "DeckCraft cannot save `{format}` as a presentation; choose deckcraft, pptx, potx or ppsx, or use Export to make a copy"
+                "SlideStrike cannot save `{format}` as a presentation; choose deckcraft, pptx, potx or ppsx, or use Export to make a copy"
             )));
         }
         if let (Some(path), Some(path_format)) = (path, path_format)
@@ -612,7 +612,7 @@ pub fn validate_presentation_save(path: Option<&str>, format: Option<&str>) -> R
 fn writable_format(path: &str) -> Result<&'static str> {
     writable_format_for_path(path).ok_or_else(|| {
         EngineError::Other(format!(
-            "{path}: DeckCraft cannot save this file type; save as .pptx, .potx, .ppsx, .deckcraft, .pdf, .png, .jpg/.jpeg, .gif, .txt, .md or .rtf"
+            "{path}: SlideStrike cannot save this file type; save as .pptx, .potx, .ppsx, .deckcraft, .pdf, .png, .jpg/.jpeg, .gif, .txt, .md or .rtf"
         ))
     })
 }

@@ -32,7 +32,7 @@ pub struct Tokens {
     pub hover: Color32,
     pub pressed: Color32,
     pub selected: Color32,
-    /// DeckCraft's accent (tabs underline, selected thumbnail, primary buttons).
+    /// SlideStrike's accent (tabs underline, selected thumbnail, primary buttons).
     pub accent: Color32,
     pub accent_text: Color32,
     pub contextual: Color32,
@@ -56,65 +56,65 @@ impl Tokens {
     pub fn light() -> Self {
         Tokens {
             dark: false,
-            chrome: Color32::from_rgb(0xF5, 0xF5, 0xF5),
+            chrome: Color32::from_rgb(0xF3, 0xF3, 0xF3),
             card: Color32::WHITE,
-            card_border: Color32::from_rgb(0xE3, 0xE3, 0xE3),
-            text_field: Color32::from_rgb(0xEB, 0xEB, 0xEB),
-            canvas: Color32::from_rgb(0xF0, 0xF0, 0xF0),
-            text: Color32::from_rgb(0x24, 0x24, 0x24),
-            text_dim: Color32::from_rgb(0x5C, 0x5C, 0x5C),
-            text_faint: Color32::from_rgb(0x99, 0x99, 0x99),
-            border: Color32::from_rgb(0xD6, 0xD6, 0xD6),
-            separator: Color32::from_rgb(0xE1, 0xE1, 0xE1),
-            hover: Color32::from_rgb(0xEB, 0xEB, 0xEB),
-            pressed: Color32::from_rgb(0xDE, 0xDE, 0xDE),
+            card_border: Color32::from_rgb(0xD4, 0xD4, 0xD4),
+            text_field: Color32::from_rgb(0xF5, 0xF5, 0xF5),
+            canvas: Color32::from_rgb(0xEB, 0xEB, 0xEB),
+            text: Color32::from_rgb(0x18, 0x18, 0x18),
+            text_dim: Color32::from_rgb(0x52, 0x52, 0x52),
+            text_faint: Color32::from_rgb(0x59, 0x59, 0x59),
+            border: Color32::from_rgb(0xD4, 0xD4, 0xD4),
+            separator: Color32::from_rgb(0xE0, 0xE0, 0xE0),
+            hover: Color32::from_rgb(0xEA, 0xEA, 0xEA),
+            pressed: Color32::from_rgb(0xDC, 0xDC, 0xDC),
             selected: Color32::from_rgb(0xE6, 0xE6, 0xE6),
-            accent: Color32::from_rgb(0xD9, 0x5A, 0x1A),
+            accent: Color32::from_rgb(0xC2, 0x41, 0x0C),
             accent_text: Color32::WHITE,
-            contextual: Color32::from_rgb(0xC2, 0x4E, 0x14),
-            selection: Color32::from_rgb(0x7A, 0x7A, 0x7A),
+            contextual: Color32::from_rgb(0x9A, 0x34, 0x12),
+            selection: Color32::from_rgb(0x76, 0x76, 0x76),
             handle_fill: Color32::WHITE,
-            handle_stroke: Color32::from_rgb(0x6E, 0x6E, 0x6E),
-            guide: Color32::from_rgb(0xE8, 0x5D, 0x2A),
+            handle_stroke: Color32::from_rgb(0xC2, 0x41, 0x0C),
+            guide: Color32::from_rgb(0xEA, 0x58, 0x0C),
             caret: Color32::BLACK,
-            text_selection: Color32::from_rgba_unmultiplied(0x5A, 0x8F, 0xE0, 90),
+            text_selection: Color32::from_rgba_unmultiplied(0xEA, 0x58, 0x0C, 51),
             field_bg: Color32::WHITE,
-            control: Color32::from_rgb(0xD6, 0xD6, 0xD6),
-            control_hover: Color32::from_rgb(0xC8, 0xC8, 0xC8),
-            control_pressed: Color32::from_rgb(0xBC, 0xBC, 0xBC),
+            control: Color32::from_rgb(0xD4, 0xD4, 0xD4),
+            control_hover: Color32::from_rgb(0xC4, 0xC4, 0xC4),
+            control_pressed: Color32::from_rgb(0xB4, 0xB4, 0xB4),
             shadow: Color32::from_black_alpha(28),
         }
     }
     pub fn dark() -> Self {
         Tokens {
             dark: true,
-            chrome: Color32::from_rgb(0x26, 0x26, 0x26),
-            card: Color32::from_rgb(0x33, 0x33, 0x33),
-            card_border: Color32::from_rgb(0x44, 0x44, 0x44),
-            text_field: Color32::from_rgb(0x2A, 0x2A, 0x2A),
-            canvas: Color32::from_rgb(0x1E, 0x1E, 0x1E),
-            text: Color32::from_rgb(0xEE, 0xEE, 0xEE),
-            text_dim: Color32::from_rgb(0xBB, 0xBB, 0xBB),
-            text_faint: Color32::from_rgb(0x88, 0x88, 0x88),
-            border: Color32::from_rgb(0xD6, 0xD6, 0xD6),
-            separator: Color32::from_rgb(0x48, 0x48, 0x48),
-            hover: Color32::from_rgb(0x40, 0x40, 0x40),
-            pressed: Color32::from_rgb(0x4C, 0x4C, 0x4C),
-            selected: Color32::from_rgb(0x47, 0x47, 0x47),
-            accent: Color32::from_rgb(0xF2, 0x6B, 0x1D),
-            accent_text: Color32::WHITE,
-            contextual: Color32::from_rgb(0xF5, 0x8A, 0x4B),
-            selection: Color32::from_rgb(0xF2, 0x6B, 0x1D),
+            chrome: Color32::from_rgb(0x12, 0x12, 0x12),
+            card: Color32::from_rgb(0x18, 0x18, 0x18),
+            card_border: Color32::from_rgb(0x33, 0x33, 0x33),
+            text_field: Color32::from_rgb(0x24, 0x24, 0x24),
+            canvas: Color32::BLACK,
+            text: Color32::WHITE,
+            text_dim: Color32::from_rgb(0xB3, 0xB3, 0xB3),
+            text_faint: Color32::from_rgb(0x72, 0x72, 0x72),
+            border: Color32::from_rgb(0x33, 0x33, 0x33),
+            separator: Color32::from_rgb(0x2A, 0x2A, 0x2A),
+            hover: Color32::from_rgb(0x28, 0x28, 0x28),
+            pressed: Color32::from_rgb(0x33, 0x33, 0x33),
+            selected: Color32::from_rgb(0x28, 0x28, 0x28),
+            accent: Color32::from_rgb(0xF9, 0x73, 0x16),
+            accent_text: Color32::BLACK,
+            contextual: Color32::from_rgb(0xFB, 0x92, 0x3C),
+            selection: Color32::from_rgb(0xF9, 0x73, 0x16),
             handle_fill: Color32::WHITE,
-            handle_stroke: Color32::from_rgb(0x6E, 0x6E, 0x6E),
-            guide: Color32::from_rgb(0xF2, 0x8A, 0x4B),
-            caret: Color32::BLACK,
-            text_selection: Color32::from_rgba_unmultiplied(0x5A, 0x8F, 0xE0, 90),
-            field_bg: Color32::from_rgb(0x2A, 0x2A, 0x2A),
-            control: Color32::from_rgb(0x2A, 0x2A, 0x2A),
-            control_hover: Color32::from_rgb(0x40, 0x40, 0x40),
-            control_pressed: Color32::from_rgb(0x4C, 0x4C, 0x4C),
-            shadow: Color32::from_black_alpha(90),
+            handle_stroke: Color32::from_rgb(0xEA, 0x58, 0x0C),
+            guide: Color32::from_rgb(0xFB, 0x92, 0x3C),
+            caret: Color32::WHITE,
+            text_selection: Color32::from_rgba_unmultiplied(0xF9, 0x73, 0x16, 69),
+            field_bg: Color32::from_rgb(0x24, 0x24, 0x24),
+            control: Color32::from_rgb(0x24, 0x24, 0x24),
+            control_hover: Color32::from_rgb(0x28, 0x28, 0x28),
+            control_pressed: Color32::from_rgb(0x33, 0x33, 0x33),
+            shadow: Color32::from_black_alpha(120),
         }
     }
     pub fn for_brightness(b: Brightness) -> Self {
@@ -265,7 +265,22 @@ pub fn to_color32(c: deckcraft_color::Rgba) -> Color32 {
     Color32::from_rgba_unmultiplied(c.r, c.g, c.b, c.a)
 }
 
-/// DeckCraft's overrides of the suite's size sets (`sizes.json`): its interface type scale, title and status bar heights, surface rounding, File page column and the slide's fit margin (0.19's 28 points). One
+/// SlideStrike's embedded Spotify-dark + Strike Orange theme (`slidestrike-theme.json`).
+/// Parsed once so every frame shares one identity in the framework's token cache.
+pub fn slidestrike_theme() -> std::sync::Arc<craft::theme::ThemeDef> {
+    static THEME: std::sync::LazyLock<std::sync::Arc<craft::theme::ThemeDef>> = std::sync::LazyLock::new(|| {
+        match craft::theme::format::parse(include_bytes!("slidestrike-theme.json")) {
+            Ok(file) => std::sync::Arc::new(file.theme),
+            Err(errors) => {
+                log::error!("slidestrike-theme.json failed to parse: {errors:?}");
+                std::sync::Arc::new(craft::theme::builtins()[0].clone())
+            }
+        }
+    });
+    THEME.clone()
+}
+
+/// SlideStrike's overrides of the suite's size sets (`sizes.json`): its interface type scale, title and status bar heights, surface rounding, File page column and the slide's fit margin (0.19's 28 points). One
 /// shared value, so every root that carries it keeps one identity for the token cache.
 pub fn app_sizes() -> std::sync::Arc<craft::theme::AppSizes> {
     static SIZES: std::sync::LazyLock<std::sync::Arc<craft::theme::AppSizes>> =
@@ -273,13 +288,14 @@ pub fn app_sizes() -> std::sync::Arc<craft::theme::AppSizes> {
     SIZES.clone()
 }
 
-/// The app's root values before the frame's own: [`RootEnv`](craft::ui::runtime::env::RootEnv) with DeckCraft's sizes,
+/// The app's root values before the frame's own: [`RootEnv`](craft::ui::runtime::env::RootEnv) with SlideStrike's theme and sizes,
 /// and number fields that write their number and unit as one run at their start, to two decimals ("1.39″", "0.75 pt")
 /// and whole percents, as the old app's fields did. Value menus (Zoom, Change Colors, Paste) mark their current value
 /// with the selection fill and no radio circles, as the old app's plain lists did.
 pub fn root_env() -> craft::ui::runtime::env::RootEnv {
-    let mut root = craft::ui::runtime::env::RootEnv::new();
+    let mut root = craft::ui::runtime::env::RootEnv::new().library_theme(slidestrike_theme());
     root.sizes = app_sizes();
+    root.contrast = craft::theme::ContrastChoice::System;
     root.values.set(craft::ui::text::NumberLook::Inline);
     root.values.set(craft::ui::text::NumberPrecision::Hundredths);
     root.values.set(craft::ui::runtime::env::InchSpelling::Mark);
@@ -510,5 +526,57 @@ mod tests {
     fn the_apps_sizes_file_is_accepted() {
         let sizes = craft::theme::AppSizes::parse(include_bytes!("sizes.json")).expect("sizes.json is valid");
         assert!(!sizes.is_empty());
+    }
+
+    #[test]
+    fn slidestrike_theme_enforces_spotify_neutral_dark_and_strike_orange_wcag() {
+        let file = craft::theme::format::parse(include_bytes!("slidestrike-theme.json")).expect("slidestrike-theme.json parses cleanly");
+        let app_id = craft::theme::AppId::parse("slidestrike").expect("valid app id");
+        for mode in [craft::theme::Mode::Dark, craft::theme::Mode::Light] {
+            for contrast in [craft::theme::Contrast::Standard, craft::theme::Contrast::High] {
+                let appearance = craft::theme::Appearance {
+                    mode,
+                    contrast,
+                    size: craft::theme::Size::default(),
+                    text_size: craft::theme::TextSize::default(),
+                    reduced_motion: false,
+                };
+                let resolved = craft::theme::resolve(&file.theme, appearance, Some(&app_id));
+                assert!(resolved.warnings.is_empty(), "contrast warnings in {mode:?}/{contrast:?}: {:?}", resolved.warnings);
+                if mode == craft::theme::Mode::Dark && contrast == craft::theme::Contrast::Standard {
+                    let c = &resolved.tokens.color;
+                    for (name, rgba) in [
+                        ("surface.canvas", c.surface.canvas),
+                        ("surface.background", c.surface.background),
+                        ("surface.chrome", c.surface.chrome),
+                        ("surface.panel", c.surface.panel),
+                        ("surface.raised", c.surface.raised),
+                        ("surface.sunken", c.surface.sunken),
+                        ("surface.control", c.surface.control),
+                        ("state.hover", c.state.hover),
+                        ("state.pressed", c.state.pressed),
+                        ("state.selected", c.state.selected),
+                        ("line.divider", c.line.divider),
+                        ("line.border", c.line.border),
+                        ("line.control_edge", c.line.control_edge),
+                    ] {
+                        assert!(rgba.0[0] == rgba.0[1] && rgba.0[1] == rgba.0[2], "{name} must be pure neutral (R==G==B), got {rgba:?}");
+                    }
+                    assert_eq!(c.surface.canvas, craft::theme::Rgba::rgb(0x00, 0x00, 0x00));
+                    assert_eq!(c.surface.background, craft::theme::Rgba::rgb(0x12, 0x12, 0x12));
+                    assert_eq!(c.surface.panel, craft::theme::Rgba::rgb(0x18, 0x18, 0x18));
+                    assert_eq!(c.surface.sunken, craft::theme::Rgba::rgb(0x24, 0x24, 0x24));
+                    assert_eq!(c.accent.strong, craft::theme::Rgba::rgb(0xF9, 0x73, 0x16));
+                    assert_eq!(c.text.on_strong, craft::theme::Rgba::BLACK);
+                    assert!(craft::theme::contrast_ratio(c.text.on_strong, c.accent.strong) >= 7.0);
+                }
+                if mode == craft::theme::Mode::Light && contrast == craft::theme::Contrast::Standard {
+                    let c = &resolved.tokens.color;
+                    assert_eq!(c.accent.strong, craft::theme::Rgba::rgb(0xC2, 0x41, 0x0C));
+                    assert_eq!(c.text.on_strong, craft::theme::Rgba::WHITE);
+                    assert!(craft::theme::contrast_ratio(c.text.on_strong, c.accent.strong) >= 4.5);
+                }
+            }
+        }
     }
 }

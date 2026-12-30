@@ -17,8 +17,8 @@ use egui::Color32;
 
 /// Accent blue.
 const BLUE: Color32 = Color32::from_rgb(0x2E, 0x6F, 0xD8);
-/// Accent orange.
-const ORANGE: Color32 = Color32::from_rgb(0xF2, 0x6B, 0x1D);
+/// Accent orange (PWDS Strike Orange).
+const ORANGE: Color32 = Color32::from_rgb(0xF9, 0x73, 0x16);
 /// Accent green.
 const GREEN: Color32 = Color32::from_rgb(0x2E, 0xA3, 0x6F);
 /// Accent purple.

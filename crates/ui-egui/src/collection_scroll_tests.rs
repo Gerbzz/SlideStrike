@@ -106,7 +106,7 @@ fn open_tab_menus(h: &mut Harness<'_, SlideApp>, tab: &str) -> Vec<String> {
 fn no_collection_shares_a_scrolling_body() {
     let (mut h, shapes) = harness();
     let mut insert = Vec::new();
-    for tab in ["Home", "Insert", "Draw", "Design", "Transitions", "Animations", "Slide Show", "Record", "Review", "View"] {
+    for tab in ["Home", "Insert", "Draw", "Design", "Transitions", "Animations", "Slide Show", "Review", "View"] {
         let opened = open_tab_menus(&mut h, tab);
         if tab == "Insert" {
             insert = opened;

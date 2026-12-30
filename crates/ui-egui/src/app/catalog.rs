@@ -40,7 +40,7 @@ pub static UI_COMMANDS: &[UiCommand] = &[
     UiCommand { id: "review.thesaurusPane", label: "Thesaurus", params: "{word?}: open the Thesaurus pane on the selected word" },
     UiCommand { id: "view.tab", label: "Ribbon Tab", params: "{tab}" },
     UiCommand { id: "view.collapseRibbon", label: "Collapse the Ribbon", params: "{}" },
-    UiCommand { id: "view.dark", label: "Dark Mode", params: "{on?: bool}" },
+    UiCommand { id: "view.dark", label: "Dark Mode", params: "{on?: bool, mode?: light|dark|system}" },
     UiCommand { id: "view.grayscale", label: "Grayscale", params: "{on?: bool}" },
     UiCommand { id: "view.newWindow", label: "New Window", params: "{on?: bool, slide?: index, delta?: int}" },
     UiCommand { id: "show.start", label: "Slide Show", params: "{from?: index, custom?: name, rehearse?: bool}" },
@@ -60,7 +60,7 @@ pub static UI_COMMANDS: &[UiCommand] = &[
         label: "Print",
         params: "{layout?, perPage?, slides?, includeHidden?, frame?, paper?: letter|a4|legal|a3, orientation?: portrait|landscape}",
     },
-    UiCommand { id: "app.about", label: "About DeckCraft", params: "{}" },
+    UiCommand { id: "app.about", label: "About SlideStrike", params: "{}" },
     UiCommand { id: "app.checkUpdates", label: "Check for Updates…", params: "{}" },
     UiCommand { id: "app.palette", label: "Command Palette", params: "{}" },
     UiCommand { id: "app.preferences", label: "Preferences…", params: "{}" },
@@ -240,7 +240,19 @@ pub(crate) fn command_states(app: &mut SlideApp) -> CommandStates {
         if matches!(row.id, "app.find" | "show.start") {
             continue;
         }
-        states.set(CommandRef::new(row.id), CommandState::new().enabled(has_document || START_SCREEN.contains(&row.id)));
+        let enabled = if row.id == "app.checkUpdates" {
+            #[cfg(not(target_arch = "wasm32"))]
+            {
+                crate::dialogs::updates_ui::is_available(app)
+            }
+            #[cfg(target_arch = "wasm32")]
+            {
+                false
+            }
+        } else {
+            has_document || START_SCREEN.contains(&row.id)
+        };
+        states.set(CommandRef::new(row.id), CommandState::new().enabled(enabled));
     }
     for def in app.catalog.defs() {
         if def.command.key_text().as_ref() == def.command.id.as_str() {

@@ -47,12 +47,21 @@ fn theme_tiles(query: &str, limit: usize, blank: bool) -> Vec<NewTile> {
         tiles.push(NewTile::blank());
     }
     let themes = deckcraft_model::theme::builtin_themes();
-    tiles.extend(themes.iter().filter(|theme| query.is_empty() || theme.name.to_lowercase().contains(&query)).take(limit).map(|theme| NewTile {
-        key: NewChoice::Theme(theme.name.clone()),
-        label: theme.name.clone(),
-        detail: String::new(),
-        theme: Some(theme.clone()),
-    }));
+    tiles.extend(
+        themes
+            .iter()
+            .filter(|theme| {
+                let shown = crate::ribbon::display_scheme_name(&theme.name);
+                query.is_empty() || shown.to_lowercase().contains(&query) || theme.name.to_lowercase().contains(&query)
+            })
+            .take(limit)
+            .map(|theme| NewTile {
+                key: NewChoice::Theme(theme.name.clone()),
+                label: crate::ribbon::display_scheme_name(&theme.name),
+                detail: String::new(),
+                theme: Some(theme.clone()),
+            }),
+    );
     if (query.is_empty() || "sample deck northern lights".contains(&query)) && tiles.len() - usize::from(blank) < limit {
         tiles.push(NewTile {
             key: NewChoice::Sample,

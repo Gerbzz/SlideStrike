@@ -136,7 +136,7 @@ fn query_params(query: &str, options: FindOptions) -> Value {
 }
 
 fn not_found(query: &str) -> String {
-    crate::i18n::fmt(tl!("DeckCraft can't find “{text}”."), &[("text", query)])
+    crate::i18n::fmt(tl!("SlideStrike can't find “{text}”."), &[("text", query)])
 }
 
 fn find_next(app: &mut SlideApp, query: &str, options: FindOptions) -> String {
@@ -193,7 +193,7 @@ mod tests {
     fn find_reports_in_the_interface_language() {
         let de = crate::i18n::fixture_lang(
             "de",
-            "@id\tlanguage.name\tDeutsch\n\tDeckCraft can't find “{text}”.\tDeckCraft findet „{text}“ nicht.\n\tMatch {n} of {total} on slide {slide}.\tTreffer {n} von {total} auf Folie {slide}.\n@plural\tReplaced {n} occurrence.|Replaced {n} occurrences.\t{n} Vorkommen ersetzt.|{n} Vorkommen ersetzt.\n",
+            "@id\tlanguage.name\tDeutsch\n\tSlideStrike can't find “{text}”.\tSlideStrike findet „{text}“ nicht.\n\tMatch {n} of {total} on slide {slide}.\tTreffer {n} von {total} auf Folie {slide}.\n@plural\tReplaced {n} occurrence.|Replaced {n} occurrences.\t{n} Vorkommen ersetzt.|{n} Vorkommen ersetzt.\n",
         );
         let mut session = Session::with_new();
         session.execute("insert.textBox", &json!({"rect": [40, 40, 400, 80], "text": "Hello there"})).unwrap();
@@ -201,9 +201,9 @@ mod tests {
         let h = crate::test_harness::harness(session, crate::Services::default());
         let mut app = h.into_state();
         crate::i18n::set_current(de);
-        assert_eq!(find_next(&mut app, "zzz", FindOptions::default()), "DeckCraft findet „zzz“ nicht.");
+        assert_eq!(find_next(&mut app, "zzz", FindOptions::default()), "SlideStrike findet „zzz“ nicht.");
         assert_eq!(find_next(&mut app, "there", FindOptions::default()), "Treffer 1 von 1 auf Folie 1.");
         crate::i18n::set_current(crate::i18n::Lang::EN);
-        assert_eq!(find_next(&mut app, "zzz", FindOptions::default()), "DeckCraft can't find “zzz”.");
+        assert_eq!(find_next(&mut app, "zzz", FindOptions::default()), "SlideStrike can't find “zzz”.");
     }
 }

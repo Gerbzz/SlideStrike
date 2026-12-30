@@ -420,7 +420,9 @@ impl SlideApp {
             root.mode = match self.ui.brightness {
                 crate::Brightness::Light => craft::theme::ModeChoice::Light,
                 crate::Brightness::Dark => craft::theme::ModeChoice::Dark,
+                crate::Brightness::System => craft::theme::ModeChoice::System,
             };
+            root.contrast = craft::theme::ContrastChoice::System;
             root.values.set(craft::ui::primitives::FlagMark::Wave);
             root.values.set(super::state::editor_zoom_scheme(ctx.pixels_per_point()));
             let mut input = FrameInput::new(root).commands(commands);

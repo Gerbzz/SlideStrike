@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use craft::behavior::{Selection, SelectionModel as _, keyed};
+use craft::behavior::{IconId, Selection, SelectionModel as _, keyed};
 use craft::text::ui::notes::NotesEditor;
 use craft::theme::ControlSize;
 use craft::ui::buttons::Button;
@@ -19,7 +19,7 @@ use craft::ui::runtime::commands::{CommandRef, CommandScope, CommandState, Comma
 use craft::ui::runtime::env::{Env, Label};
 use craft::ui::style::{DataColor, FieldLook, Ink, SurfaceKind, TypeRole};
 use craft::ui::text::TextField;
-use craft::ui::tile_grid::{CaptionPlace, GridEvent, GridZoom, GroupHeads, PictureEdge, Tile, TileGrid, TileGroup, TileZoom};
+use craft::ui::tile_grid::{CaptionPlace, GridEvent, GridZoom, GroupHeads, PictureEdge, Tile, TileGrid, TileGroup, TileMark, TileZoom};
 use deckcraft_model::{Presentation, SlideId};
 use egui::{Color32, CornerRadius, Rect, Ui, vec2};
 use serde_json::json;
@@ -40,7 +40,8 @@ craft::ui::words! {
         move_up: plain = "Move Section Up";
         move_down: plain = "Move Section Down";
         slide: template "deckcraft.sorterSlide" = "Slide {number}";
-        transition: template "deckcraft.sorterTransition" = "★ {kind}";
+        transition: template "deckcraft.sorterTransition" = "{kind}";
+        has_transition: plain = "Has transition";
         slide_title: plain = "Slide title";
         slide_text: plain = "Slide text";
         no_title: plain = "This slide has no title placeholder.";
@@ -169,7 +170,9 @@ pub fn show(app: &mut SlideApp, ui: &mut Ui) {
                     thumb_source::picture(words.slide.fill(&[("number", &(index + 1).to_string())]), ThumbKey::Slide(id), &thumbs, &pictures),
                 );
                 if let Some(transition) = slide.transition.as_ref().filter(|transition| transition.kind != "none") {
-                    tile = tile.detail(words.transition.fill(&[("kind", &transition.kind)]));
+                    tile = tile
+                        .mark(TileMark::new(IconId::new("star_filled"), words.has_transition.clone()))
+                        .detail(words.transition.fill(&[("kind", &transition.kind)]));
                 }
                 if slide.hidden {
                     tile = tile.hidden();

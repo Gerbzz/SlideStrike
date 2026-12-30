@@ -275,7 +275,13 @@ pub(crate) fn open(app: &SlideApp, ctx: &egui::Context, params: &Value) -> Hoste
                 "theme",
                 Label::from(tl!("Album theme").to_string()),
                 ParamKind::choice(
-                    ALBUM_THEMES.iter().map(|name| ((*name).into(), Label::from((*name).to_string()))).collect(),
+                    ALBUM_THEMES
+                        .iter()
+                        .map(|name| {
+                            let display = if *name == "DeckCraft" { "SlideStrike" } else { *name };
+                            ((*name).into(), Label::from(display.to_string()))
+                        })
+                        .collect(),
                     Some("DeckCraft".into()),
                 ),
             ),

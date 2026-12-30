@@ -22,7 +22,7 @@ use craft::ui::text::TextField;
 /// Save As and Change File Type: (id for [`SlideApp::export_as`], label, detail).
 pub const SAVE_TYPES: [(&str, &str, &str); 9] = [
     ("pptx", "PowerPoint Presentation (*.pptx)", "Opens in PowerPoint and other presentation apps"),
-    ("deckcraft", "DeckCraft Presentation (*.deckcraft)", "DeckCraft's own format: everything is kept"),
+    ("deckcraft", "SlideStrike Presentation (*.deckcraft)", "SlideStrike's own format: everything is kept"),
     ("pdf", "PDF (*.pdf)", "A fixed copy that keeps its layout on any device"),
     ("outline", "Outline (*.txt)", "The slide titles and bullet text as plain text"),
     ("rtf", "Outline/RTF (*.rtf)", "The slide titles and bullet text for word processors"),
@@ -233,8 +233,8 @@ pub(super) fn about(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>) {
                 Text::styled(vec![Span::new(tl!("SlideStrike")).strong()]).role(TypeRole::Display).show(ui);
             });
             Text::new(crate::dialogs::version_line()).shade(Shade::Muted).show(ui);
-            Text::new(tl!("Built on DeckCraft (MIT OR Apache-2.0). Not affiliated with Microsoft.")).shade(Shade::Muted).show(ui);
-            if task_row(ui, Icon::Help, "Credits", "Credits", "The people and models who built DeckCraft.", true) {
+            Text::new(tl!("Pure-Rust presentation editor (MIT OR Apache-2.0). Not affiliated with Microsoft.")).shade(Shade::Muted).show(ui);
+            if task_row(ui, Icon::Help, "Credits", "Credits", "The people and open-source contributors who built SlideStrike.", true) {
                 let _ = app.run("app.about", json!({}));
             }
             if !app.hide_about_community_link {
@@ -244,10 +244,14 @@ pub(super) fn about(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>) {
         });
         Stack::new().sizing(Sizing::Content).show(ui, |ui, _| {
             Text::new(tl!("Appearance")).role(TypeRole::Heading).show(ui);
-            let dark = app.ui.brightness == crate::state::Brightness::Dark;
-            let entries = [Entry::new(false, tl!("Light")), Entry::new(true, tl!("Dark"))];
-            if let Some(on) = Select::new(tl!("Appearance"), Bind::given(dark), &entries).show(ui).value() {
-                let _ = app.run("view.dark", json!({"on": on}));
+            let mode = match app.ui.brightness {
+                crate::state::Brightness::System => "system",
+                crate::state::Brightness::Light => "light",
+                crate::state::Brightness::Dark => "dark",
+            };
+            let entries = [Entry::new("system", tl!("System")), Entry::new("light", tl!("Light")), Entry::new("dark", tl!("Dark"))];
+            if let Some(picked) = Select::new(tl!("Appearance"), Bind::given(mode), &entries).show(ui).value() {
+                let _ = app.run("view.dark", json!({"mode": picked}));
             }
         });
     });

@@ -313,7 +313,7 @@ fn main() -> eframe::Result {
         option_env!("DECKCRAFT_BUILD_SHA"),
     )
     .unwrap_or_else(|error| {
-        eprintln!("DeckCraft Nightly session state: {error}");
+        eprintln!("SlideStrike Nightly session state: {error}");
         (None, false)
     });
     let previous_unclean = watch.as_ref().is_some_and(nightly_session::Session::previous_unclean);
@@ -363,7 +363,7 @@ fn main() -> eframe::Result {
         display::Choice::None => {
             // winit's own error says little to someone who started DeckCraft from a console.
             log::error!("no display: DISPLAY and WAYLAND_DISPLAY are not set");
-            eprintln!("DeckCraft needs a graphical session: neither DISPLAY nor WAYLAND_DISPLAY is set.");
+            eprintln!("SlideStrike needs a graphical session: neither DISPLAY nor WAYLAND_DISPLAY is set.");
             Backend::from_env()
         }
     };

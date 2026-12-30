@@ -207,8 +207,17 @@ impl SlideApp {
             }
             "view.collapseRibbon" => self.ui.ribbon_collapsed = !self.ui.ribbon_collapsed,
             "view.dark" => {
-                let on = self.flag(p, self.ui.brightness == crate::Brightness::Dark);
-                self.ui.brightness = if on { crate::Brightness::Dark } else { crate::Brightness::Light };
+                if let Some(mode) = p.get("mode").and_then(Value::as_str) {
+                    self.ui.brightness = match mode {
+                        "dark" => crate::Brightness::Dark,
+                        "light" => crate::Brightness::Light,
+                        "system" => crate::Brightness::System,
+                        _ => return Err("`mode` must be light, dark or system".into()),
+                    };
+                } else {
+                    let on = self.flag(p, self.ui.brightness == crate::Brightness::Dark);
+                    self.ui.brightness = if on { crate::Brightness::Dark } else { crate::Brightness::Light };
+                }
             }
             "view.grayscale" => self.ui.grayscale = self.flag(p, self.ui.grayscale),
             "view.newWindow" => return doc_window::command(self, p),

@@ -144,7 +144,7 @@ fn the_embedded_about_page_hides_only_the_community_link() {
         h.state_mut().run("app.backstage", json!({"page": Page::About.id()})).unwrap();
         h.run_steps(3);
         let view = h.get_by_role_and_label(Role::Group, "File view");
-        assert_eq!(view.query_by_label("Join our community on Discord").is_none(), hidden);
+        assert_eq!(view.query_by_label("ProWebDevSolutions").is_none(), hidden);
         assert!(view.query_by_label("Source on GitHub").is_some());
     }
 }

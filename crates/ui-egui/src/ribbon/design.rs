@@ -39,7 +39,7 @@ fn theme_gallery(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         .iter()
         .zip(&paints)
         .enumerate()
-        .map(|(i, (name, paint))| GalleryItem { key: i, label: name.clone().into(), face: GalleryFace::Paint(&**paint) })
+        .map(|(i, (name, paint))| GalleryItem { key: i, label: display_scheme_name(name).into(), face: GalleryFace::Paint(&**paint) })
         .collect();
     let opened_paint = opened.map(|(theme, _)| move |cx: &ContentPainterCx, r: Rect| paint_theme_tile(cx, r, theme));
     if let (Some((theme, _)), Some(paint)) = (opened, opened_paint.as_ref()) {
@@ -59,7 +59,7 @@ fn theme_gallery(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                     return Tile::new(opened_scheme_label(&theme.name)).thumb(ThumbAspect::new(3, 2), move |cx, r| paint_theme_tile(cx, r, theme));
                 }
                 let th = &themes[i];
-                Tile::new(names[i].clone()).thumb(ThumbAspect::new(3, 2), move |cx, r| paint_theme_tile(cx, r, th))
+                Tile::new(display_scheme_name(&names[i])).thumb(ThumbAspect::new(3, 2), move |cx, r| paint_theme_tile(cx, r, th))
             }) {
                 more_pick = Some(items[i].key);
                 cx.request_close();
@@ -94,7 +94,7 @@ fn design_options(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             .iter()
             .zip(&paints)
             .enumerate()
-            .map(|(i, (th, paint))| GalleryItem { key: i, label: th.colors.name.clone().into(), face: GalleryFace::Paint(&**paint) })
+            .map(|(i, (th, paint))| GalleryItem { key: i, label: display_scheme_name(&th.colors.name).into(), face: GalleryFace::Paint(&**paint) })
             .collect();
         row.group(RibbonGroup::new("variants", tl!("Variants"), Icon::Themes.id().into()), |ui| {
             if let Some(index) = Gallery::new(tl!("Variants"), &items, current.as_ref())
@@ -128,7 +128,7 @@ fn design_options(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                 for (i, cs) in deckcraft_model::theme::builtin_color_schemes().into_iter().enumerate() {
                     let sample = color_scheme_sample(i as u64, &cs);
                     // PLAN: plan error: the widget MenuItem::new takes a label; the two-argument signature belongs to cloud-ui.
-                    if MenuItem::new(cs.name.clone()).sample(ThumbAspect::new(48, 10), sample).show(ui).ran {
+                    if MenuItem::new(display_scheme_name(&cs.name)).sample(ThumbAspect::new(48, 10), sample).show(ui).ran {
                         let _ = app.run("design.colors", json!({"name": cs.name}));
                     }
                 }
@@ -152,7 +152,7 @@ fn design_options(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                     let _ = app.run("design.fonts", json!({"opened": true}));
                 }
                 for fs in deckcraft_model::theme::builtin_font_schemes() {
-                    if MenuItem::new(fs.name.clone()).detail(format!("{} / {}", fs.major.latin, fs.minor.latin)).show(ui).ran {
+                    if MenuItem::new(display_scheme_name(&fs.name)).detail(format!("{} / {}", fs.major.latin, fs.minor.latin)).show(ui).ran {
                         let _ = app.run("design.fonts", json!({"name": fs.name}));
                     }
                 }
@@ -163,7 +163,7 @@ fn design_options(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             let button = Button::new(tl!("Effects")).icon(Icon::ShapeEffects.id()).arrangement(Arrangement::Stacked).popup(PopupKind::Menu).show(ui);
             Menu::new(tl!("Effects")).opened_by(&button.response, Trigger::Click).show(ui, |ui, _| {
                 for fs in deckcraft_model::theme::builtin_format_schemes() {
-                    if MenuItem::new(fs.name.clone()).show(ui).ran {
+                    if MenuItem::new(display_scheme_name(&fs.name)).show(ui).ran {
                         let _ = app.run("design.effects", json!({"name": fs.name}));
                     }
                 }
@@ -238,11 +238,24 @@ fn design_options(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     });
 }
 
+/// Displays the built-in default theme/variant/scheme family under SlideStrike's brand while
+/// preserving engine command ids and saved theme identifiers.
+pub(crate) fn display_scheme_name(name: &str) -> String {
+    if name == "DeckCraft" {
+        "SlideStrike".into()
+    } else if let Some(rest) = name.strip_prefix("DeckCraft ") {
+        format!("SlideStrike {rest}")
+    } else {
+        name.to_owned()
+    }
+}
+
 fn opened_scheme_label(name: &str) -> String {
     if name.trim().is_empty() {
         tl!("Opened presentation").to_string()
     } else {
-        crate::i18n::fmt(tl!("{name} (opened presentation)"), &[("name", name)])
+        let shown = display_scheme_name(name);
+        crate::i18n::fmt(tl!("{name} (opened presentation)"), &[("name", shown.as_str())])
     }
 }
 

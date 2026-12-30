@@ -130,7 +130,7 @@ fn play(h: &mut Harness<'_, SlideApp>, label: &str) -> f64 {
 fn play_from_starts_at_the_selected_effect() {
     let mut h = harness();
     // The harness leaves the zoomed shape selected: its effect starts once the 1 s fade is over.
-    let at = play(&mut h, "▶ Play From");
+    let at = play(&mut h, "Play From");
     assert!((1.0..1.1).contains(&at), "{at}");
     let (shape, tl) = {
         let st = h.state().session.active().unwrap();
@@ -141,7 +141,7 @@ fn play_from_starts_at_the_selected_effect() {
 
     h.state_mut().session.execute("edit.deselect", &json!({})).unwrap();
     h.run_steps(2);
-    assert!(play(&mut h, "▶ Play All") < 0.1);
+    assert!(play(&mut h, "Play All") < 0.1);
 }
 
 #[test]
@@ -161,7 +161,7 @@ fn play_from_follows_the_effect_clicked_in_the_pane() {
     h.run_steps(1);
     h.drop_at(row);
     h.run_steps(2);
-    let at = play(&mut h, "▶ Play From");
+    let at = play(&mut h, "Play From");
     assert!((3.0..3.1).contains(&at), "plays from the clicked row, not the shape's first effect: {at}");
 }
 
@@ -194,7 +194,7 @@ fn moving_an_effect_forgets_the_clicked_row() {
     h.run_steps(3);
     let effects: Vec<String> = h.state().session.active().unwrap().current_slide().unwrap().animations.iter().map(|a| a.effect.clone()).collect();
     assert_eq!(effects[2..], ["spin", "pulse"]);
-    let at = play(&mut h, "▶ Play From");
+    let at = play(&mut h, "Play From");
     assert!(at < 0.1, "back to the shape's first effect, not the spin now in that row: {at}");
 }
 
@@ -207,11 +207,11 @@ fn play_from_skips_a_triggered_effect() {
     h.state_mut().session.execute("animation.timing", &json!({"index": 1, "trigger": first})).unwrap();
     h.state_mut().session.execute("animation.add", &json!({"effect": "pulse", "start": "afterPrevious", "duration": 1000})).unwrap();
     h.run_steps(2);
-    let at = play(&mut h, "▶ Play From");
+    let at = play(&mut h, "Play From");
     assert!((1.0..1.1).contains(&at), "from the shape's first effect on the click sequence: {at}");
     // A clicked triggered row falls back the same way.
     click_row(&mut h, 2, egui::PointerButton::Primary);
-    let at = play(&mut h, "▶ Play From");
+    let at = play(&mut h, "Play From");
     assert!((1.0..1.1).contains(&at), "{at}");
 }
 

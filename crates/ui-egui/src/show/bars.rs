@@ -48,19 +48,21 @@ pub(crate) fn show(ui: &mut Ui, show: &Show, doc: &Presentation, room: Rect, now
     } else if !show.grid && (show.pointer_awake(now) || show.zoom_arm) {
         let rect = Rect::from_min_size(pos2(room.min.x + 16.0, room.max.y - 50.0), vec2((room.width() - 32.0).clamp(32.0, 520.0), STRIP_HEIGHT));
         let mut child = ui.new_child(UiBuilder::new().id_salt("show.floating.bar").max_rect(rect));
-        Bar::new(Word::plain("Slide show controls"), BarKind::Tool).over_picture().background_press(BarBackgroundPress::Absorb).show(
-            &mut child,
-            |ui, _| {
-                IconButton::command(IconId::new("chevron_left"), ShowCommands::Previous).show(ui);
-                IconButton::command(IconId::new("chevron_right"), ShowCommands::Next).show(ui);
-                ToggleButton::command(ShowCommands::Pen).icon(IconId::new("pencil")).icon_only().show(ui);
-                ToggleButton::command(ShowCommands::Laser).icon(IconId::new("target")).icon_only().show(ui);
-                ToggleButton::command(ShowCommands::Black).label(Word::plain("Black")).show(ui);
-                ToggleButton::command(ShowCommands::White).label(Word::plain("White")).show(ui);
-                ToggleButton::command(ShowCommands::Grid).label(Word::plain("All")).show(ui);
-                ToggleButton::command(ShowCommands::Zoom).show(ui);
-                Button::command(ShowCommands::End).label(Word::plain("End")).show(ui);
-            },
-        );
+        Stack::new().fill().theme(ThemeScope::new().mode(Mode::Dark)).show(&mut child, |ui, _| {
+            Bar::new(Word::plain("Slide show controls"), BarKind::Tool)
+                .surface(SurfaceKind::Raised)
+                .background_press(BarBackgroundPress::Absorb)
+                .show(ui, |ui, _| {
+                    IconButton::command(IconId::new("chevron_left"), ShowCommands::Previous).show(ui);
+                    IconButton::command(IconId::new("chevron_right"), ShowCommands::Next).show(ui);
+                    ToggleButton::command(ShowCommands::Pen).icon(IconId::new("pencil")).icon_only().show(ui);
+                    ToggleButton::command(ShowCommands::Laser).icon(IconId::new("target")).icon_only().show(ui);
+                    ToggleButton::command(ShowCommands::Black).label(Word::plain("Black")).show(ui);
+                    ToggleButton::command(ShowCommands::White).label(Word::plain("White")).show(ui);
+                    ToggleButton::command(ShowCommands::Grid).label(Word::plain("All")).show(ui);
+                    ToggleButton::command(ShowCommands::Zoom).show(ui);
+                    Button::command(ShowCommands::End).label(Word::plain("End")).show(ui);
+                });
+        });
     }
 }

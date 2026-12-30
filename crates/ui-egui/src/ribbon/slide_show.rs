@@ -3,7 +3,7 @@ use craft::keymap::CommandRef;
 use craft::menu::ribbon::{RibbonGroup, RibbonRow};
 use craft::ui::buttons::{Arrangement, Button, ToggleButton};
 use craft::ui::choice::Checkbox;
-use craft::ui::contract::{Bind, Props as _, Show as _, ShowContainer as _, TooltipSpec};
+use craft::ui::contract::{Bind, Props as _, Show as _, ShowContainer as _};
 use craft::ui::layout_components::Stack;
 
 /// Opens the slide show's start, setup, rehearsal and playback controls.
@@ -46,12 +46,6 @@ pub(crate) fn slide_show(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             .label(crate::i18n::t_flat("Rehearse Timings"))
             .arrangement(Arrangement::Stacked)
             .show(ui);
-        Button::new(tl!("Record"))
-            .icon(Icon::Record.id())
-            .arrangement(Arrangement::Stacked)
-            .enabled(false)
-            .tooltip(TooltipSpec::new(tl!("Record")).disabled_text(tl!("Recording narration needs audio capture (coming soon)")))
-            .show(ui);
     });
     row.group(RibbonGroup::new("slideShow.options", "Show Options", Icon::SetUpShow.id().into()), |ui| {
         Stack::new().show(ui, |ui, _| {
@@ -71,33 +65,5 @@ pub(crate) fn slide_show(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                 let _ = app.run("show.setup", json!({"showMediaControls": value}));
             }
         });
-    });
-}
-
-/// Opens rehearsal recording and its help link.
-pub(crate) fn record(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
-    row.group(RibbonGroup::new("record.start", "Start", Icon::Record.id().into()), |ui| {
-        Button::new(tl!("Cameo"))
-            .icon(Icon::Cameo.id())
-            .arrangement(Arrangement::Stacked)
-            .enabled(false)
-            .tooltip(TooltipSpec::new(tl!("Cameo")).disabled_text(tl!("Camera capture is not available yet")))
-            .show(ui);
-        Button::command(CommandRef::with_params("show.start", json!({"rehearse": true})))
-            .icon(Icon::PlayFromStart.id())
-            .label(crate::i18n::t_flat("From Beginning"))
-            .arrangement(Arrangement::Stacked)
-            .show(ui);
-        let from = app.session.active().map_or(0, |d| d.selection.slide);
-        Button::command(CommandRef::with_params("show.start", json!({"from": from, "rehearse": true})))
-            .icon(Icon::PlayFromCurrent.id())
-            .label(crate::i18n::t_flat("From Current Slide"))
-            .arrangement(Arrangement::Stacked)
-            .show(ui);
-    });
-    row.group(RibbonGroup::new("record.help", "Learn More", Icon::Help.id().into()), |ui| {
-        if Button::new(crate::i18n::t_flat("Learn More")).icon(Icon::Help.id()).arrangement(Arrangement::Stacked).show(ui).clicked() {
-            app.open_url(deckcraft_engine::links::APP_PAGE);
-        }
     });
 }

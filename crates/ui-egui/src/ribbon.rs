@@ -40,6 +40,7 @@ mod view;
 use animations::animations;
 use chart::chart_design;
 use design::design;
+pub(crate) use design::display_scheme_name;
 pub use design::paint_theme_tile;
 use draw::draw;
 pub use galleries::{cref_param, preset_outline};
@@ -51,7 +52,7 @@ use picture_format::picture_format;
 use playback::playback;
 use review::review;
 use shape_format::shape_format;
-use slide_show::{record, slide_show};
+use slide_show::slide_show;
 use smartart::smartart_design;
 pub use states::fmt_state;
 use table::{table_design, table_layout};
@@ -103,7 +104,7 @@ fn tab_label(id: &str) -> &str {
     if id == DIAGRAM_TAB_ID { "Diagram Design" } else { id }
 }
 
-const TABS: [&str; 10] = ["Home", "Insert", "Draw", "Design", "Transitions", "Animations", "Slide Show", "Record", "Review", "View"];
+const TABS: [&str; 9] = ["Home", "Insert", "Draw", "Design", "Transitions", "Animations", "Slide Show", "Review", "View"];
 
 /// A ribbon tab's stable identity, independent of its displayed words.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -212,7 +213,6 @@ pub fn show(app: &mut SlideApp, ui: &mut Ui) {
             TabKey::Tab("Transitions") => transitions(app, row),
             TabKey::Tab("Animations") => animations(app, row),
             TabKey::Tab("Slide Show") => slide_show(app, row),
-            TabKey::Tab("Record") => record(app, row),
             TabKey::Tab("Review") => review(app, row),
             TabKey::Tab("View") => view(app, row),
             TabKey::Tab("Shape Format") => shape_format(app, row),
@@ -299,7 +299,7 @@ mod height_tests {
             let home = ribbon(&h);
             let tabs: Vec<_> =
                 tab_entries(h.state()).into_iter().filter_map(|entry| if let TabKey::Tab(id) = entry.key { Some(id) } else { None }).collect();
-            assert!(tabs.len() > 10, "the standard tabs and the selection's contextual tabs");
+            assert!(tabs.len() >= 10, "the standard tabs and the selection's contextual tabs");
             for id in tabs {
                 h.state_mut().ui.tab = id.into();
                 h.run_steps(3);

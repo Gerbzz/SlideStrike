@@ -51,6 +51,11 @@ pub(crate) fn disable_updates(app: &mut SlideApp) {
     app.updates_rt = Runtime::default();
 }
 
+/// Whether self-update checks are active in this build.
+pub(crate) fn is_available(app: &SlideApp) -> bool {
+    app.updates_rt.updater.is_ok()
+}
+
 #[allow(dead_code)]
 pub(crate) fn enable(app: &mut SlideApp) {
     app.updates_rt.enabled = false;
