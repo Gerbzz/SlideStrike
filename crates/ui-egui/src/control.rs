@@ -198,6 +198,9 @@ pub fn handle(app: &mut SlideApp, ctx: &egui::Context, req: &ControlRequest) -> 
             if let Some(d) = p.get("dark").and_then(Value::as_bool) {
                 let _ = app.run("view.dark", json!({"on": d}));
             }
+            if let Some(mode) = s("brightness") {
+                let _ = app.run("view.dark", json!({"mode": mode}));
+            }
             if let Some(n) = p.get("notes").and_then(Value::as_bool) {
                 app.ui.notes = n;
             }

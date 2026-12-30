@@ -97,15 +97,18 @@ fn options_cancel_puts_the_appearance_and_scale_back() {
             }
         }),
     );
-    let (dark_before, scale_before) = (dark(h.state()), h.state().ui.ui_scale);
+    let (brightness_before, scale_before) = (h.state().ui.brightness, h.state().ui.ui_scale);
     let scale_edited = if scale_before < 1.5 { scale_before + 0.25 } else { scale_before - 0.25 };
     let scale_committed = scale_edited - 0.1;
 
     for confirm in [false, true] {
         open_options(&mut h);
         let _ = interface_size(&h);
-        set(&mut h, "dark", json!(!dark_before));
-        assert_ne!(dark(h.state()), dark_before, "appearance applies with the dialog open");
+        // Switch through System and Dark via the appearance choice field and verify live preview.
+        set(&mut h, "appearance", json!("system"));
+        assert_eq!(h.state().ui.brightness, Brightness::System, "System appearance applies with the dialog open");
+        set(&mut h, "appearance", json!("dark"));
+        assert_eq!(h.state().ui.brightness, Brightness::Dark, "Dark appearance applies with the dialog open");
         set(&mut h, "uiScale", json!(scale_edited));
         assert!((h.state().ui.ui_scale - scale_edited).abs() < f32::EPSILON, "scale applies with the dialog open");
         assert_ne!(h.state().ui.ui_scale, scale_before);
@@ -119,12 +122,19 @@ fn options_cancel_puts_the_appearance_and_scale_back() {
             h.key_press(egui::Key::Escape);
         }
         h.run_steps(2);
-        let expected_dark = if confirm { !dark_before } else { dark_before };
+        let expected_brightness = if confirm { Brightness::Dark } else { brightness_before };
         let expected_scale = if confirm { scale_committed } else { scale_before };
-        assert_eq!(dark(h.state()), expected_dark, "the closing path settles appearance");
+        assert_eq!(h.state().ui.brightness, expected_brightness, "the closing path settles appearance");
         assert!((h.state().ui.ui_scale - expected_scale).abs() < f32::EPSILON, "the closing path settles scale");
         assert!(!super::open_keys(&h.ctx).iter().any(|key| key == "preferences"), "the dialog closes");
     }
+    // Verify legacy `dark: bool` automation field still maps cleanly.
+    open_options(&mut h);
+    set(&mut h, "dark", json!(false));
+    assert!(!dark(h.state()), "legacy dark=false sets light appearance");
+    request(&mut h, "ui.dialog.confirm", json!({ "dialog": "top" }));
+    h.run_steps(2);
+    assert_eq!(h.state().ui.brightness, Brightness::Light);
 }
 
 /// Replacement-list edits apply independently of the nested flags and the parent's cancelled settings.

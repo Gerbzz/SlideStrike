@@ -1,5 +1,4 @@
 use super::{Icon, SlideApp};
-use crate::state;
 use craft::keymap::CommandRef;
 use craft::menu::ribbon::{RibbonGroup, RibbonRow};
 use craft::ui::buttons::{Arrangement, Button, SplitButton, SplitMenu, ToggleButton};
@@ -86,7 +85,7 @@ pub(crate) fn view(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     });
     row.group(RibbonGroup::new("appearance", "Appearance", Icon::Palette.id().into()), |ui| {
         ToggleButton::command("view.grayscale").icon(Icon::Grayscale.id()).arrangement(Arrangement::Stacked).show(ui);
-        let dark = app.ui.brightness == state::Brightness::Dark;
+        let dark = craft::ui::runtime::env::Env::of(ui).view().mode() == craft::theme::Mode::Dark;
         ToggleButton::new(crate::i18n::t_flat("Dark Mode"), Bind::given(dark))
             .command("view.dark")
             .icon(Icon::Palette.id())

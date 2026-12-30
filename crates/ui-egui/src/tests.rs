@@ -695,7 +695,13 @@ fn preferences_cancel_restores_the_settings_done_keeps_them() {
     let change = |harness: &mut egui_kittest::Harness<'static, SlideApp>| {
         harness.state_mut().run("app.preferences", json!({})).unwrap();
         harness.run_steps(2);
-        for label in ["Dark appearance", "Show smart guides", "Snap objects to grid"] {
+        harness
+            .query_all_by_role_and_label(egui::accesskit::Role::RadioButton, "Dark")
+            .next()
+            .expect("no Dark appearance radio option")
+            .click_accesskit();
+        harness.run_steps(2);
+        for label in ["Show smart guides", "Snap objects to grid"] {
             harness
                 .query_all_by_role_and_label(egui::accesskit::Role::CheckBox, label)
                 .next()
@@ -2098,6 +2104,44 @@ fn title_bar_appearance_button_names_current_state_and_switches() {
     h.get_by_role_and_label(Role::Button, "Dark appearance, switch to light").click();
     h.run_steps(2);
     assert_eq!(h.state().ui.brightness, crate::state::Brightness::Light);
+}
+
+#[test]
+fn system_dark_appearance_syncs_title_bar_ribbon_states_and_first_click() {
+    use egui::accesskit::{Role, Toggled};
+    use egui_kittest::kittest::NodeT;
+
+    let mut h = crate::test_harness::harness_with(
+        Session::with_new(),
+        Services::default(),
+        egui_kittest::Harness::builder().with_size(egui::vec2(1440.0, 900.0)),
+        |_| {},
+    );
+    h.state_mut().integrated_titlebar = true;
+    h.event(egui::Event::SystemTheme(egui::Theme::Dark));
+    h.state_mut().run("view.dark", json!({"mode": "system"})).unwrap();
+    h.state_mut().run("view.tab", json!({"tab": "View"})).unwrap();
+    h.run_steps(3);
+
+    assert_eq!(h.state().ui.brightness, crate::state::Brightness::System);
+    assert!(h.state().is_dark(), "System brightness on dark OS resolves to dark");
+    assert_eq!(
+        crate::app::catalog::command_states(h.state_mut()).get(&craft::keymap::CommandRef::new("view.dark")).and_then(|s| s.is_checked()),
+        Some(true),
+        "view.dark command state reflects effective System dark mode"
+    );
+    let dark_toggle = h.get_by_role_and_label(Role::Button, "Dark Mode");
+    assert_eq!(dark_toggle.accesskit_node().toggled(), Some(Toggled::True), "View > Dark Mode toggle reflects effective System dark mode");
+    assert!(
+        h.query_by_role_and_label(Role::Button, "Light appearance, switch to dark").is_none(),
+        "title bar must not announce Light appearance when System resolved to Dark"
+    );
+    h.get_by_role_and_label(Role::Button, "Dark appearance, switch to light").click();
+    h.run_steps(3);
+
+    assert_eq!(h.state().ui.brightness, crate::state::Brightness::Light, "first click from System dark switches directly to Light");
+    assert!(!h.state().is_dark());
+    assert!(h.query_by_role_and_label(Role::Button, "Light appearance, switch to dark").is_some());
 }
 
 /// A drag that starts on a status-bar control stays with it: the zoom slider slides, so the zoom changes, and the

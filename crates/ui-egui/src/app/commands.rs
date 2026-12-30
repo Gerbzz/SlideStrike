@@ -215,7 +215,7 @@ impl SlideApp {
                         _ => return Err("`mode` must be light, dark or system".into()),
                     };
                 } else {
-                    let on = self.flag(p, self.ui.brightness == crate::Brightness::Dark);
+                    let on = self.flag(p, self.is_dark());
                     self.ui.brightness = if on { crate::Brightness::Dark } else { crate::Brightness::Light };
                 }
             }

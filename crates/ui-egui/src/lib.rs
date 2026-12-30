@@ -223,6 +223,9 @@ pub struct SlideApp {
     pub services: Services,
     /// Persisted window preferences.
     pub ui: UiState,
+    /// The OS dark-mode reading from the active context's `SystemReader` / `Event::SystemTheme`,
+    /// used to resolve `Brightness::System` consistently across command states and toggles.
+    system_dark: bool,
     /// Spelling marks checked through the installed host's job service.
     pub squiggles: squiggles::Squiggles,
     /// The word looked up in the Thesaurus pane.

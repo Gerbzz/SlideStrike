@@ -59,7 +59,7 @@ fn main() -> ExitCode {
         .take_while(|arg| arg.as_str() != "--")
         .any(|arg| arg == "--launch-profile" || arg == "--profile-root" || arg.starts_with("--launch-profile=") || arg.starts_with("--profile-root="))
     {
-        eprintln!("nightly-v1 is supported only by the DeckCraft desktop launcher protocol");
+        eprintln!("nightly-v1 is supported only by the SlideStrike desktop launcher protocol");
         return ExitCode::from(2);
     }
     let rest = args.get(1..).unwrap_or(&[]);
@@ -716,9 +716,9 @@ fn app(args: &[String]) -> Result<(), String> {
     let token = control_token(tokens)?;
     let mut r = Remote::connect(&control_addr(&port), &token).map_err(|e| {
         if e.kind() == std::io::ErrorKind::PermissionDenied {
-            format!("DeckCraft app on port {port} refused the control token: {e}")
+            format!("SlideStrike app on port {port} refused the control token: {e}")
         } else {
-            format!("no DeckCraft app on port {port} ({e}); start it with `deckcraft --control {port}` and pass its token with --control-token-file PATH or --control-token TOKEN")
+            format!("no SlideStrike app on port {port} ({e}); start it with `slidestrike --control {port}` and pass its token with --control-token-file PATH or --control-token TOKEN")
         }
     })?;
     let parse = |s: Option<&String>| -> Result<Value, String> {

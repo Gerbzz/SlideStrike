@@ -78,7 +78,8 @@ pub fn specs() -> Vec<CommandSpec> {
 }
 
 fn theme_named(name: &str) -> Option<deckcraft_model::Theme> {
-    deckcraft_model::theme::builtin_themes().into_iter().find(|t| t.name.eq_ignore_ascii_case(name))
+    let lookup = if name.eq_ignore_ascii_case("SlideStrike") { "DeckCraft" } else { name };
+    deckcraft_model::theme::builtin_themes().into_iter().find(|t| t.name.eq_ignore_ascii_case(lookup))
 }
 
 fn slide_size(p: &Value) -> deckcraft_geom::Size {

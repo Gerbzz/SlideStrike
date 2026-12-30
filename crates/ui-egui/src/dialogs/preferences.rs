@@ -27,7 +27,7 @@ use crate::state::Brightness;
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct PrefDraft {
-    dark: bool,
+    appearance: Brightness,
     ui_scale: f64,
     /// The unit shared with the automation preferences writer.
     pub(crate) units: Unit,
@@ -81,7 +81,7 @@ autocorrect_flags! {
 pub(crate) fn of(app: &SlideApp) -> PrefDraft {
     let prefs = &app.session.prefs;
     PrefDraft {
-        dark: app.ui.brightness == Brightness::Dark,
+        appearance: app.ui.brightness,
         ui_scale: f64::from(app.ui.ui_scale),
         units: prefs.units,
         smart_guides: prefs.smart_guides,
@@ -102,10 +102,15 @@ pub(crate) fn of(app: &SlideApp) -> PrefDraft {
 
 /// Applies the shared preferences value; persistence belongs to the shell's settings store.
 pub(crate) fn write(app: &mut SlideApp, draft: &PrefDraft) {
-    if draft.dark != (app.ui.brightness == Brightness::Dark)
-        && let Err(error) = app.run("view.dark", json!({ "on": draft.dark }))
-    {
-        app.set_status(error);
+    if draft.appearance != app.ui.brightness {
+        let mode = match draft.appearance {
+            Brightness::System => "system",
+            Brightness::Light => "light",
+            Brightness::Dark => "dark",
+        };
+        if let Err(error) = app.run("view.dark", json!({ "mode": mode })) {
+            app.set_status(error);
+        }
     }
     let scale = draft.ui_scale as f32;
     if app.ui.ui_scale != scale {
@@ -284,7 +289,23 @@ impl PreferencesModel for PreferencesDialog {
         let general = GroupSpec::new(
             Some(tl!("General")),
             vec![
-                RowSpec::new("dark", tl!("Dark appearance"), RowKind::Bool(d.dark)),
+                RowSpec::new(
+                    "appearance",
+                    tl!("Appearance"),
+                    RowKind::choice(
+                        match d.appearance {
+                            Brightness::System => "system",
+                            Brightness::Light => "light",
+                            Brightness::Dark => "dark",
+                        },
+                        vec![
+                            Entry::new("system", tl!("System")),
+                            Entry::new("light", tl!("Light")),
+                            Entry::new("dark", tl!("Dark")),
+                        ],
+                    ),
+                )
+                .pills(true),
                 RowSpec::new("uiScale", tl!("Interface size"), RowKind::Custom),
                 RowSpec::new("language", tl!("Interface language"), RowKind::choice(language, languages)),
                 RowSpec::new(
@@ -502,6 +523,12 @@ impl StackDialog for PreferencesDialog {
                 *text = value.as_str().ok_or_else(|| FieldRefusal::Rejects(&value).message(field))?.to_owned();
                 return Ok(());
             }
+        }
+        // Keep legacy automation `dark: bool` working alongside `appearance: system|light|dark`.
+        if field == "dark" {
+            let dark = value.as_bool().ok_or_else(|| FieldRefusal::Rejects(&value).message(field))?;
+            self.draft.appearance = if dark { Brightness::Dark } else { Brightness::Light };
+            return self.apply();
         }
         // Only `auto` and the languages this build offers, as `app.language` takes them.
         let value = if field == "language" {

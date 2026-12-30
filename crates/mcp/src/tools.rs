@@ -100,7 +100,7 @@ pub fn tool_definitions() -> Vec<Value> {
         tool(
             "new_presentation",
             "New presentation",
-            "Start a new presentation (one title slide). Optional theme: DeckCraft, Harbor, Ember, Meadow, Nocturne, Paper, Coral Reef, Slate.",
+            "Start a new presentation (one title slide). Optional theme: SlideStrike, Harbor, Ember, Meadow, Nocturne, Paper, Coral Reef, Slate.",
             obj(json!({"theme": string("Theme name"), "blank": boolean("No first slide")}), &[]),
             false,
         ),

@@ -11,15 +11,20 @@ into `docs/screenshots/` and `docs/assets/`.
 from __future__ import annotations
 
 import argparse
+import ctypes
+import ctypes.wintypes as wt
 import json
 import os
 import secrets
 import shutil
 import socket
+import struct
 import subprocess
 import sys
 import tempfile
 import time
+import zipfile
+import zlib
 from pathlib import Path
 from typing import Any
 
@@ -158,6 +163,100 @@ def audit_access_tree(tree: Any, context: str, check_record_tab: bool = False) -
         for glyph in FORBIDDEN_UNICODE_LABELS:
             if glyph in text:
                 raise AssertionError(f"[{context}] Raw Unicode UI glyph {glyph!r} found in: {text!r}")
+
+
+def capture_windows_hwnd_png(title: str, dest: Path) -> tuple[int, int]:
+    """Capture a live Windows secondary viewport (e.g. Presenter View) via DWM PrintWindow.
+
+    Upstream eframe's wgpu `render_immediate_viewport` passes an empty screenshot callback vec,
+    so secondary immediate viewports cannot complete `ViewportCommand::Screenshot`; Win32
+    `PrintWindow(..., PW_CLIENTONLY | PW_RENDERFULLCONTENT)` captures the live GPU-rendered
+    client area directly without third-party dependencies.
+    """
+    user32 = ctypes.windll.user32
+    gdi32 = ctypes.windll.gdi32
+    try:
+        ctypes.windll.shcore.SetProcessDpiAwareness(2)
+    except Exception:
+        pass
+    hwnd = user32.FindWindowW(None, title)
+    if not hwnd:
+        raise AssertionError(f"Windows HWND not found for title {title!r}")
+    rect = wt.RECT()
+    if not user32.GetClientRect(hwnd, ctypes.byref(rect)):
+        raise AssertionError(f"GetClientRect failed for {title!r}")
+    w, h = rect.right - rect.left, rect.bottom - rect.top
+    if w <= 0 or h <= 0:
+        raise AssertionError(f"Window {title!r} has empty client rect: {w}x{h}")
+    hdc_win = user32.GetDC(hwnd)
+    hdc_mem = gdi32.CreateCompatibleDC(hdc_win)
+    hbmp = gdi32.CreateCompatibleBitmap(hdc_win, w, h)
+    old = gdi32.SelectObject(hdc_mem, hbmp)
+    try:
+        # PW_CLIENTONLY (1) | PW_RENDERFULLCONTENT (2) = 3
+        if not user32.PrintWindow(hwnd, hdc_mem, 3):
+            raise AssertionError(f"PrintWindow failed for {title!r}")
+
+        class BITMAPINFOHEADER(ctypes.Structure):
+            _fields_ = [
+                ("biSize", wt.DWORD),
+                ("biWidth", wt.LONG),
+                ("biHeight", wt.LONG),
+                ("biPlanes", wt.WORD),
+                ("biBitCount", wt.WORD),
+                ("biCompression", wt.DWORD),
+                ("biSizeImage", wt.DWORD),
+                ("biXPelsPerMeter", wt.LONG),
+                ("biYPelsPerMeter", wt.LONG),
+                ("biClrUsed", wt.DWORD),
+                ("biClrImportant", wt.DWORD),
+            ]
+
+        bmi = BITMAPINFOHEADER()
+        bmi.biSize = ctypes.sizeof(BITMAPINFOHEADER)
+        bmi.biWidth = w
+        bmi.biHeight = -h
+        bmi.biPlanes = 1
+        bmi.biBitCount = 32
+        bmi.biCompression = 0
+        buf = (ctypes.c_ubyte * (w * h * 4))()
+        if not gdi32.GetDIBits(hdc_mem, hbmp, 0, h, buf, ctypes.byref(bmi), 0):
+            raise AssertionError(f"GetDIBits failed for {title!r}")
+    finally:
+        gdi32.SelectObject(hdc_mem, old)
+        gdi32.DeleteObject(hbmp)
+        gdi32.DeleteDC(hdc_mem)
+        user32.ReleaseDC(hwnd, hdc_win)
+
+    raw = bytearray()
+    mv = memoryview(buf)
+    stride = w * 4
+    sample_values: set[int] = set()
+    for y in range(h):
+        row = mv[y * stride : (y + 1) * stride]
+        raw.append(0)
+        rgb = bytearray(w * 3)
+        rgb[0::3] = row[2::4]
+        rgb[1::3] = row[1::4]
+        rgb[2::3] = row[0::4]
+        if y % 32 == 0:
+            sample_values.update(rgb[::48])
+        raw.extend(rgb)
+    if len(sample_values) < 8:
+        raise AssertionError(f"Captured window {title!r} appears blank/uniform (distinct samples={len(sample_values)})")
+
+    def png_chunk(tag: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+
+    png = (
+        b"\x89PNG\r\n\x1a\n"
+        + png_chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+        + png_chunk(b"IDAT", zlib.compress(bytes(raw), 6))
+        + png_chunk(b"IEND", b"")
+    )
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(png)
+    return (w, h)
 
 
 def settle(client: ControlClient, delay_s: float = 0.25) -> None:
@@ -335,12 +434,22 @@ def run_smoke(exe: Path, screenshots_dir: Path, assets_dir: Path, refresh_assets
             audit_access_tree(client.call("ui.accessTree"), f"backstage:{page}")
         client.execute("app.backstage", {"on": False})
 
-        # Preferences dialog
+        # Preferences dialog (verify System/Light/Dark appearance picker & live rollback)
         client.execute("app.preferences", {})
-        settle(client, 0.15)
-        audit_access_tree(client.call("ui.accessTree"), "dialog:preferences")
+        settle(client, 0.25)
+        capture_png(client, screenshots_dir / "slidestrike-dark-preferences.png")
+        prefs_tree = client.call("ui.accessTree")
+        audit_access_tree(prefs_tree, "dialog:preferences")
+        prefs_strings = set(iter_tree_strings(prefs_tree))
+        for opt in ("Appearance", "System", "Light", "Dark"):
+            if opt not in prefs_strings:
+                raise AssertionError(f"Preferences missing appearance choice '{opt}': {sorted(prefs_strings)}")
+        client.call("ui.dialog.set", {"dialog": "top", "field": "appearance", "value": "system"})
+        settle(client, 0.1)
+        assert client.call("ui.inspect")["ui"].get("brightness") == "system", "Preferences failed to preview System appearance"
         client.call("ui.dialog.cancel", {"dialog": "top"})
         settle(client, 0.1)
+        assert client.call("ui.inspect")["ui"].get("brightness") == "dark", "Cancelling Preferences did not restore Dark appearance"
 
         # About dialog
         client.execute("app.about", {})
@@ -435,8 +544,20 @@ def run_smoke(exe: Path, screenshots_dir: Path, assets_dir: Path, refresh_assets
 
         assert deck_path.exists() and deck_path.stat().st_size > 200, "Saved .deckcraft missing/empty"
         assert pptx_path.exists() and pptx_path.stat().st_size > 500, "Saved .pptx missing/empty"
-        assert pdf_path.read_bytes().startswith(b"%PDF-"), "Exported .pdf lacks %PDF- header"
+        pdf_bytes = pdf_path.read_bytes()
+        assert pdf_bytes.startswith(b"%PDF-"), "Exported .pdf lacks %PDF- header"
+        assert b"SlideStrike" in pdf_bytes and b"DeckCraft" not in pdf_bytes, "Exported .pdf metadata brand mismatch"
         assert png_path.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"), "Exported .png lacks PNG signature"
+
+        with zipfile.ZipFile(deck_path) as zf:
+            manifest = json.loads(zf.read("presentation.json").decode("utf-8"))
+            gen = manifest.get("generator", "")
+            assert gen.startswith("SlideStrike ") and "DeckCraft" not in gen, f"Unexpected .deckcraft generator: {gen!r}"
+        with zipfile.ZipFile(pptx_path) as zf:
+            app_xml = zf.read("docProps/app.xml").decode("utf-8", errors="replace")
+            assert "<Application>SlideStrike</Application>" in app_xml and "DeckCraft" not in app_xml, (
+                f"Unexpected .pptx app.xml metadata: {app_xml!r}"
+            )
 
         # Legacy .sstrike save refusal guard
         refused = client.call_raw("engine.execute", {"command": "file.save", "params": {"path": str(sstrike_path)}})
@@ -491,23 +612,41 @@ def run_smoke(exe: Path, screenshots_dir: Path, assets_dir: Path, refresh_assets
         settle(client, 0.15)
         assert client.call("ui.inspect").get("showing") is None, "Slide show did not end"
 
-        # 6b. Presenter View launch (windowed reading+presenter avoids OS fullscreen lock), live capture & clean end
-        client.call("ui.set", {"presenterView": True})
-        client.call("show.start", {"from": 0, "reading": True, "presenter": True})
-        settle(client, 0.5)
+        # 6b. Presenter View launch (use browsed/windowed show type so Windows DWM presents both
+        #     the audience window and the Presenter View viewport cleanly even on single-monitor hosts).
+        # Use the rich 8-slide sample deck (index 0) so Presenter View renders real current/next slide previews & speaker notes.
+        client.execute("window.next", {"index": 0})
+        client.execute("slide.go", {"index": 0})
+        client.execute("show.setup", {"type": "browsed"})
+        client.call("ui.set", {"dark": True, "presenterView": True})
+        client.call("show.start", {"from": 0, "presenter": True})
+        settle(client, 0.9)
         assert client.call("ui.inspect").get("showing") is not None, "Presenter show did not start"
+        # Confirm reworked vector Previous/Next buttons are exposed cleanly with accessible names and zero raw Unicode glyphs
+        prev_find = client.call_raw("ui.find", {"window": "presenter", "name": "Previous Slide"})
+        next_find = client.call_raw("ui.find", {"window": "presenter", "name": "Next Slide"})
+        assert prev_find.get("ok") and prev_find.get("result"), f"Presenter Previous Slide button missing: {prev_find}"
+        assert next_find.get("ok") and next_find.get("result"), f"Presenter Next Slide button missing: {next_find}"
+        for bad_label in ("◀ Previous", "Next ▶", "DeckCraft"):
+            bad_find = client.call_raw("ui.find", {"window": "presenter", "name": bad_label})
+            assert not bad_find.get("ok"), f"Unexpected forbidden label {bad_label!r} in Presenter View: {bad_find}"
+        # Wake presenter frame and capture live DWM-rendered Presenter View window
+        client.call("ui.move", {"window": "presenter", "x": 100, "y": 100})
+        settle(client, 0.4)
         presenter_png = screenshots_dir / "slidestrike-presenter-view.png"
-        presenter_shot = client.call_raw("ui.screenshot", {"path": str(presenter_png), "window": "presenter"})
-        if presenter_shot.get("ok"):
-            print(
-                f"  [CAPTURE] {presenter_png.relative_to(REPO_ROOT)} "
-                f"({presenter_shot['result'].get('width')}x{presenter_shot['result'].get('height')})"
-            )
-        else:
-            print(f"  [INFO] Presenter viewport screenshot skipped: {presenter_shot.get('error')}")
+        pw, ph = capture_windows_hwnd_png("Presenter View \u2014 SlideStrike", presenter_png)
+        assert pw >= 800 and ph >= 500 and presenter_png.exists(), f"Unexpected presenter screenshot size: {pw}x{ph}"
+        print(f"  [CAPTURE] {presenter_png.relative_to(REPO_ROOT)} ({pw}x{ph})")
         client.execute("show.end", {})
-        settle(client, 0.3)
+        settle(client, 0.4)
         assert client.call("ui.inspect").get("showing") is None, "Presenter show did not end"
+        # Restore sample deck show type so sample deck stays clean
+        client.execute("edit.undo", {})
+
+        # Return to dirty authored presentation for Flow 6c close-guard test
+        client.execute("file.open", {"path": str(deck_path)})
+        client.execute("slide.new", {})
+        settle(client, 0.15)
 
         # 6c. Unsaved-changes Close guard verification: closing a dirty presentation must open the guard dialog
         dirty_doc_count_before = len(client.call("ui.inspect").get("documents", []))

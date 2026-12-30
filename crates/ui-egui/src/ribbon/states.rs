@@ -5,7 +5,6 @@ use deckcraft_engine::ToolKind;
 use deckcraft_engine::cmd::design::{MasterView, master_view_shown};
 use serde_json::{Value, json};
 
-use crate::state::Brightness;
 use crate::{SlideApp, ViewMode};
 
 /// Publishes the ribbon's checked states and document-dependent app actions.
@@ -60,7 +59,7 @@ pub(crate) fn publish(app: &mut SlideApp, states: &mut CommandStates) {
         ("view.guides", app.ui.guides),
         ("view.notes", app.ui.notes),
         ("view.grayscale", app.ui.grayscale),
-        ("view.dark", app.ui.brightness == Brightness::Dark),
+        ("view.dark", app.is_dark()),
         ("view.newWindow", app.doc_window.is_some()),
     ] {
         checked(states, id.into(), on);

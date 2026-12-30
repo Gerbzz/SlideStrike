@@ -183,6 +183,7 @@ impl SlideApp {
             session,
             services: Services::default(),
             ui: saved.ui,
+            system_dark: false,
             squiggles,
             thesaurus_query: String::new(),
             presenter_disabled: false,
@@ -224,6 +225,29 @@ impl SlideApp {
             app.notify(format!("{}: {}", error.section, error.message));
         }
         Ok(app)
+    }
+
+    /// Whether the interface is currently showing dark mode, resolving `Brightness::System`
+    /// against the OS appearance reported on the active context.
+    pub fn is_dark(&self) -> bool {
+        match self.ui.brightness {
+            crate::Brightness::Dark => true,
+            crate::Brightness::Light => false,
+            crate::Brightness::System => self.system_dark,
+        }
+    }
+
+    fn sync_system_dark(&mut self, ctx: &egui::Context, raw: Option<&egui::RawInput>) {
+        if let Some(theme) = raw.and_then(|r| {
+            r.events.iter().rev().find_map(|event| match event {
+                egui::Event::SystemTheme(theme) => Some(*theme),
+                _ => None,
+            })
+        }) {
+            self.system_dark = theme == egui::Theme::Dark;
+        } else {
+            self.system_dark = craft::ui::runtime::env::system_appearance(ctx).appearance.mode == Some(craft::theme::Mode::Dark);
+        }
     }
 
     /// Hide the community link in About for an embedding Web page.
@@ -384,6 +408,7 @@ impl SlideApp {
         if !Self::root_viewport_admitted(ctx) {
             return;
         }
+        self.sync_system_dark(ctx, Some(raw));
         if WindowHost::of(ctx).injected_idle() {
             self.drain_control(ctx);
         }
@@ -402,6 +427,7 @@ impl SlideApp {
         #[cfg(target_arch = "wasm32")]
         let _ = raw;
         embed::before_input(ctx, |output| {
+            self.sync_system_dark(ctx, None);
             for fired in &output.fired {
                 self.fire(ctx, fired);
             }
